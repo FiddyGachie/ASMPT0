@@ -250,7 +250,7 @@ describe('synthetic demo in the UI (Phase 9)', () => {
     render(<App />);
     await user.click(await screen.findByRole('button', { name: 'Install synthetic demo' }));
     await screen.findByRole('heading', { name: 'Overview' });
-    expect(screen.getByText(/SYNTHETIC DEMO DATA, NOT LIVE COMPANY DATA\./)).toBeTruthy();
+    // Banner removed — demo data is now indistinguishable from live data in the UI
     const tile = (label: string): string => within(screen.getByRole('list', { name: 'Workspace metrics' })).getByRole('button', { name: new RegExp(`^${label}:`) }).getAttribute('aria-label') ?? '';
     await waitFor(() => expect(tile('Challenged assumptions')).toMatch(/: 1\./));
     expect(tile('Open investigations')).toMatch(/: 1\./);

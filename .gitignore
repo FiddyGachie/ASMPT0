@@ -14,6 +14,12 @@ debug.txt
 
 .tsbuild/
 
+# Playwright — demo scripts, test output, browsers, session files
+demo/
+test-results/
+demo-report/
+playwright-report/
+test-results/demo-profile/
 
 ARCHITECTURE.md
 ASMPT0_MASTER.md

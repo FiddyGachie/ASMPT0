@@ -165,7 +165,6 @@ function WorkspaceScope({ id, view, focus, go, onListChanged }: { id: string; vi
         };
         return (
           <>
-            {workspace.synthetic ? <div className="banner synthetic" role="note"><strong>SYNTHETIC DEMO DATA, NOT LIVE COMPANY DATA.</strong> This workspace is an isolated demonstration namespace.</div> : null}
             <header className="page-head">
               <div><p className="eyebrow">{workspace.name}</p><div className="row"><h1>{NAV.find(n => n.id === view)?.label}</h1><HelpTip topic={VIEW_TOPIC[view]} /></div></div>
               <p className="role-chip">Your role: <strong>{workspace.myRole}</strong></p>
