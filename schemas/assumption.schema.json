@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://asmpt0.local/schemas/assumption.schema.json",
+  "title": "ASMPT0 Assumption (schemaVersion 1)",
+  "type": "object",
+  "required": ["id", "workspaceId", "title", "statement", "rationale", "department", "ownerRef", "lifecycleState", "expectedValidUntil", "reviewDueAt", "reviewRequired", "reviewReason", "sourceRefs", "fingerprint", "origin", "createdBy", "lifecycleHistory", "createdAt", "updatedAt", "version", "schemaVersion"],
+  "additionalProperties": false,
+  "properties": {
+    "id": { "type": "string", "minLength": 1 },
+    "workspaceId": { "type": "string", "minLength": 1 },
+    "title": { "type": "string", "minLength": 3, "maxLength": 200 },
+    "statement": { "type": "string", "minLength": 12, "maxLength": 4000 },
+    "rationale": { "type": "string", "maxLength": 4000 },
+    "department": { "type": "string", "maxLength": 100 },
+    "ownerRef": { "type": "string", "maxLength": 128 },
+    "lifecycleState": { "enum": ["candidate", "active", "challenged", "invalidated", "reinstated", "retired"] },
+    "expectedValidUntil": { "type": ["string", "null"] },
+    "reviewDueAt": { "type": ["string", "null"] },
+    "reviewRequired": { "type": "boolean" },
+    "reviewReason": { "type": ["string", "null"] },
+    "sourceRefs": { "type": "array", "maxItems": 20, "items": { "$ref": "#/$defs/sourceRef" } },
+    "fingerprint": { "type": ["string", "null"] },
+    "origin": { "enum": ["manual", "discovery", "synthetic"] },
+    "createdBy": { "type": "string" },
+    "lifecycleHistory": {
+      "type": "array",
+      "maxItems": 200,
+      "items": {
+        "type": "object",
+        "required": ["from", "to", "actor", "rationale", "at", "automated", "version"],
+        "additionalProperties": false,
+        "properties": {
+          "from": { "type": "string" }, "to": { "type": "string" }, "actor": { "type": "string" }, "rationale": { "type": "string", "minLength": 8 },
+          "at": { "type": "string", "format": "date-time" }, "automated": { "type": "boolean" }, "version": { "type": "integer", "minimum": 1 }
+        }
+      }
+    },
+    "createdAt": { "type": "string", "format": "date-time" },
+    "updatedAt": { "type": "string", "format": "date-time" },
+    "version": { "type": "integer", "minimum": 1 },
+    "schemaVersion": { "const": 1 }
+  },
+  "$defs": {
+    "sourceRef": {
+      "type": "object",
+      "required": ["provider", "cloudId", "containerId", "objectId", "objectType", "canonicalUrl", "version", "lastModifiedAt", "excerptLocator"],
+      "additionalProperties": false,
+      "properties": {
+        "provider": { "enum": ["jira", "confluence", "manual", "synthetic"] },
+        "cloudId": { "type": ["string", "null"] },
+        "containerId": { "type": ["string", "null"] },
+        "objectId": { "type": "string", "minLength": 1 },
+        "objectType": { "type": "string" },
+        "canonicalUrl": { "type": "string" },
+        "version": { "type": ["string", "null"] },
+        "lastModifiedAt": { "type": ["string", "null"] },
+        "excerptLocator": { "type": ["string", "null"] }
+      }
+    }
+  }
+}

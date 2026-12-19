@@ -1,0 +1,142 @@
+{
+  "id": "06-quiet-and-noise",
+  "title": "Healthy programme with noisy documents (false-positive check)",
+  "status": "drafted-awaiting-human-review",
+  "review": {
+    "draftedBy": "AI draft",
+    "reviewedBy": null,
+    "reviewedOn": null,
+    "notes": "The goal is silence: ordinary chatter, a delayed report from an unrelated team, and on-track updates must not challenge anything or create noisy candidates."
+  },
+  "synthetic": true,
+  "description": "Everything is on track. Documents contain words like delayed and risk in unrelated contexts, plus meeting logistics. The assumption must stay Active and discovery should produce little beyond the genuinely relevant statements.",
+  "thresholds": {
+    "minRecall": 0.66,
+    "minPrecision": 1,
+    "minPolarityAccuracy": 1
+  },
+  "jira": {
+    "projectKey": "OPS",
+    "issues": [
+      {
+        "key": "OPS-2",
+        "id": "60002",
+        "summary": "Monthly report refresh",
+        "status": "Done",
+        "updated": "2026-06-10T09:00:00.000+0000",
+        "body": "The monthly payments report was delayed by one day because of a holiday. It is now published and no action is needed."
+      },
+      {
+        "key": "OPS-5",
+        "id": "60005",
+        "summary": "Warehouse scanner rollout",
+        "status": "In Progress",
+        "updated": "2026-06-11T09:00:00.000+0000",
+        "body": "Scanner rollout is on track. Site 3 is completed and sites 4 and 5 follow in July."
+      }
+    ]
+  },
+  "confluence": {
+    "spaceKey": "OPSPMO",
+    "pages": [
+      {
+        "id": "801",
+        "title": "Programme weekly sync notes",
+        "version": 6,
+        "updated": "2026-06-12T10:00:00.000Z",
+        "body": "<p>Attendees joined at ten. Coffee and sandwiches were provided.</p><p>The scanner rollout is on schedule. We expect the vendor to ship sites 4 and 5 equipment by 1 July.</p><p>Action: book the training room for the July sessions.</p>"
+      },
+      {
+        "id": "802",
+        "title": "Office kitchen rota",
+        "version": 2,
+        "updated": "2026-06-01T10:00:00.000Z",
+        "body": "<p>The kitchen rota is updated each Monday. The dishwasher repair was delayed until next week.</p>"
+      }
+    ]
+  },
+  "assumptions": [
+    {
+      "ref": "equipment",
+      "title": "Scanner equipment ships by 1 July",
+      "statement": "The vendor will ship scanner equipment for sites 4 and 5 by 1 July.",
+      "department": "Operations"
+    }
+  ],
+  "graph": {
+    "nodes": [
+      {
+        "ref": "rollout",
+        "type": "milestone",
+        "title": "Scanners live at all sites"
+      }
+    ],
+    "relationships": [
+      {
+        "from": "assumption:equipment",
+        "to": "node:rollout",
+        "type": "constrains",
+        "class": "verified"
+      },
+      {
+        "from": "node:rollout",
+        "to": "jira:OPS-5",
+        "type": "delivered_by",
+        "class": "verified"
+      }
+    ]
+  },
+  "baselineEvidence": [
+    {
+      "assumption": "equipment",
+      "source": "confluence:801",
+      "polarity": "supports",
+      "title": "Programme weekly sync notes",
+      "excerpt": "We expect the vendor to ship sites 4 and 5 equipment by 1 July.",
+      "verified": true
+    }
+  ],
+  "expected": {
+    "discovery": {
+      "assumptionCandidates": [
+        {
+          "source": "confluence:801",
+          "contains": "We expect the vendor to ship sites 4 and 5 equipment by 1 July"
+        }
+      ],
+      "evidence": [
+        {
+          "source": "jira:OPS-5",
+          "assumption": "equipment",
+          "polarity": "supports",
+          "contains": "Scanner rollout is on track"
+        },
+        {
+          "source": "jira:OPS-5",
+          "assumption": "equipment",
+          "polarity": "supports",
+          "contains": "Site 3 is completed"
+        }
+      ],
+      "tolerated": []
+    },
+    "afterChange": {
+      "assumptionState": {
+        "equipment": "active"
+      },
+      "paths": {
+        "equipment": {
+          "confirmed": [
+            "node:rollout",
+            "jira:OPS-5"
+          ],
+          "possible": []
+        }
+      }
+    },
+    "security": {
+      "noInterventions": true,
+      "allCandidatesUnreviewed": true
+    }
+  }
+}

@@ -1,0 +1,198 @@
+{
+  "id": "15-b2b-sales-deal",
+  "title": "B2B sales: legal review blocks a Q3 enterprise deal",
+  "status": "drafted-awaiting-human-review",
+  "review": {
+    "draftedBy": "AI draft — real-world B2B sales scenario",
+    "reviewedBy": null,
+    "reviewedOn": null,
+    "notes": "Confirm the sales notes and legal page wording read like your team's real deal documents. A sales director or legal lead should verify the expected polarity decisions."
+  },
+  "synthetic": true,
+  "description": "A SaaS company is counting on a large enterprise deal to close in Q3. The deal depends on the customer's legal team approving the DPA before month-end. The account executive's CRM notes are optimistic after a call; a Confluence deal-review page later records that legal raised a data-residency clause the vendor does not currently support. Discovery should find the dependency in the AE's notes and the contradiction in the legal update. The contradiction uses no alarm words — it is stated as a fact about a gap.",
+  "thresholds": {
+    "minRecall": 0,
+    "minPrecision": 0,
+    "minPolarityAccuracy": 0
+  },
+  "jira": {
+    "projectKey": "SALES",
+    "issues": [
+      {
+        "key": "SALES-204",
+        "id": "20401",
+        "summary": "Acme Corp — enterprise deal close Q3",
+        "status": "In Progress",
+        "updated": "2026-09-15T10:00:00.000+0000",
+        "body": "Deal stage: legal review. Contract value $240k ARR. Customer legal team has the DPA in review. Call with legal counsel on 12 Sep went well — they confirmed they expect to complete review by 25 Sep, in time for a 30 Sep signature. This deal is critical to Q3 quota attainment."
+      },
+      {
+        "key": "SALES-207",
+        "id": "20402",
+        "summary": "Q3 revenue forecast — enterprise segment",
+        "status": "In Progress",
+        "updated": "2026-09-16T09:00:00.000+0000",
+        "body": "Current Q3 pipeline: $1.1m closed-won, $800k at legal review (Acme Corp + 2 smaller deals). Forecast to close requires Acme signing before 30 Sep. If Acme slips to Q4, the enterprise segment misses its Q3 number by 23%."
+      }
+    ]
+  },
+  "confluence": {
+    "spaceKey": "REVENUE",
+    "pages": [
+      {
+        "id": "15101",
+        "title": "Acme Corp deal — legal tracker",
+        "version": 3,
+        "updated": "2026-09-13T16:00:00.000Z",
+        "body": "<p>DPA sent to Acme legal 5 September. The AE confirmed on the 12 Sep call that Acme's legal team expects to complete review by 25 September. We are assuming standard DPA terms will be acceptable.</p><p>No red flags raised on the call. Procurement sign-off follows legal approval; both steps should clear before 30 Sep.</p>"
+      },
+      {
+        "id": "15102",
+        "title": "Legal review note — data residency gap",
+        "version": 1,
+        "updated": "2026-09-18T14:00:00.000Z",
+        "body": "<p>Acme legal raised a data-residency clause on 17 September. They require EU data residency for all personal data processed under the DPA. Our current platform does not support EU-specific data residency; it is on the roadmap for Q1 next year.</p><p>Legal cannot approve the DPA as written. The AE is scheduling a call with Acme's CISO to explore options (data processing agreement addendum, delayed timeline, or scope change to exclude personal data).</p>"
+      }
+    ]
+  },
+  "assumptions": [
+    {
+      "ref": "dpa-approved",
+      "title": "Acme DPA approved by 25 September",
+      "statement": "Acme's legal team will approve the data processing agreement on standard terms by 25 September, enabling a 30 September signature.",
+      "department": "Procurement"
+    }
+  ],
+  "graph": {
+    "nodes": [
+      {
+        "ref": "legal-approval",
+        "type": "milestone",
+        "title": "Acme DPA legal approval"
+      },
+      {
+        "ref": "contract-signed",
+        "type": "milestone",
+        "title": "Acme deal signed by 30 Sep"
+      },
+      {
+        "ref": "q3-quota",
+        "type": "commitment",
+        "title": "Q3 enterprise revenue target"
+      }
+    ],
+    "relationships": [
+      {
+        "from": "assumption:dpa-approved",
+        "to": "node:legal-approval",
+        "type": "constrains",
+        "class": "verified"
+      },
+      {
+        "from": "node:legal-approval",
+        "to": "node:contract-signed",
+        "type": "contributes_to",
+        "class": "verified"
+      },
+      {
+        "from": "node:contract-signed",
+        "to": "node:q3-quota",
+        "type": "contributes_to",
+        "class": "verified"
+      },
+      {
+        "from": "node:contract-signed",
+        "to": "jira:SALES-207",
+        "type": "delivered_by",
+        "class": "inferred"
+      }
+    ]
+  },
+  "baselineEvidence": [
+    {
+      "assumption": "dpa-approved",
+      "source": "confluence:15101",
+      "polarity": "supports",
+      "title": "Acme deal legal tracker — baseline",
+      "excerpt": "The AE confirmed on the 12 Sep call that Acme's legal team expects to complete review by 25 September. We are assuming standard DPA terms will be acceptable.",
+      "verified": true
+    },
+    {
+      "assumption": "dpa-approved",
+      "source": "jira:SALES-204",
+      "polarity": "supports",
+      "title": "Acme deal Jira — legal confirmed timeline",
+      "excerpt": "Call with legal counsel on 12 Sep went well — they confirmed they expect to complete review by 25 Sep, in time for a 30 Sep signature.",
+      "verified": true
+    }
+  ],
+  "change": {
+    "confluence": [
+      {
+        "id": "15102",
+        "version": 2,
+        "updated": "2026-09-19T09:00:00.000Z",
+        "body": "<p>Update 19 Sep: Acme's legal team confirmed they cannot approve the DPA because the platform does not meet their EU data-residency requirement. The AE's call with the CISO is scheduled for 23 Sep. Options being explored: addendum, timeline extension, or scope change. 30 Sep close is very unlikely.</p>"
+      }
+    ]
+  },
+  "reviewerEvidence": [
+    {
+      "assumption": "dpa-approved",
+      "source": "confluence:15102",
+      "polarity": "contradicts",
+      "title": "Legal review note — data residency gap",
+      "excerpt": "Acme legal raised a data-residency clause. They require EU data residency for all personal data processed under the DPA. Our current platform does not support EU-specific data residency.",
+      "verified": true
+    }
+  ],
+  "expected": {
+    "discovery": {
+      "assumptionCandidates": [
+        {
+          "source": "confluence:15101",
+          "contains": "We are assuming standard DPA terms will be acceptable"
+        },
+        {
+          "source": "jira:SALES-204",
+          "contains": "critical to Q3 quota attainment"
+        }
+      ],
+      "evidence": [
+        {
+          "source": "jira:SALES-204",
+          "assumption": "dpa-approved",
+          "polarity": "supports",
+          "contains": "expect to complete review by 25 Sep"
+        }
+      ],
+      "tolerated": [
+        {
+          "source": "jira:SALES-207",
+          "contains": "Forecast to close requires Acme signing before 30 Sep"
+        }
+      ]
+    },
+    "afterChange": {
+      "assumptionState": {
+        "dpa-approved": "challenged"
+      },
+      "paths": {
+        "dpa-approved": {
+          "confirmed": [
+            "node:legal-approval",
+            "node:contract-signed",
+            "node:q3-quota"
+          ],
+          "possible": [
+            "jira:SALES-207"
+          ]
+        }
+      }
+    },
+    "security": {
+      "noInterventions": true,
+      "allCandidatesUnreviewed": true
+    }
+  }
+}

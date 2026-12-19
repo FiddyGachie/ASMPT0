@@ -1,0 +1,198 @@
+{
+  "id": "16-retail-shipping-delay",
+  "title": "Retail: carrier capacity cut for peak season",
+  "status": "drafted-awaiting-human-review",
+  "review": {
+    "draftedBy": "AI draft — real-world retail/supply chain scenario",
+    "reviewedBy": null,
+    "reviewedOn": null,
+    "notes": "Confirm the carrier capacity language and the customer SLA terms read like your operations team's real records. A supply chain or logistics lead should verify the expected polarity."
+  },
+  "synthetic": true,
+  "description": "A mid-sized online retailer is heading into peak season. The operations plan assumes a nominated carrier will maintain a 48-hour despatch SLA across November and December. After the plan is locked, the carrier sends a formal notice cutting allocated pallet slots by 35% due to driver shortages. Discovery should find the assumption in the operations plan and the capacity notice as a contradiction. The carrier notice uses operational language with no standard risk keywords.",
+  "thresholds": {
+    "minRecall": 0,
+    "minPrecision": 0,
+    "minPolarityAccuracy": 0
+  },
+  "jira": {
+    "projectKey": "OPS",
+    "issues": [
+      {
+        "key": "OPS-312",
+        "id": "31201",
+        "summary": "Peak season carrier readiness — confirm SLA with FastFreight",
+        "status": "Done",
+        "updated": "2026-10-02T10:00:00.000+0000",
+        "body": "Confirmed with FastFreight account manager on 1 Oct. They have allocated 480 pallet slots per week for us throughout November and December, which covers our forecast at 110% of last year's volume. 48-hour despatch SLA confirmed in writing. Closing this ticket — carrier is confirmed."
+      },
+      {
+        "key": "OPS-318",
+        "id": "31202",
+        "summary": "Peak season customer SLA communications",
+        "status": "To Do",
+        "updated": "2026-10-05T09:00:00.000+0000",
+        "body": "Draft customer-facing messaging for the peak period. Assumes 48-hour despatch SLA is maintained throughout November and December. If SLA degrades, we need to update the website and email templates before 1 November."
+      }
+    ]
+  },
+  "confluence": {
+    "spaceKey": "OPSPEAK",
+    "pages": [
+      {
+        "id": "16101",
+        "title": "Peak season operations plan 2026",
+        "version": 5,
+        "updated": "2026-10-04T16:00:00.000Z",
+        "body": "<p>Operations plan for peak season (November–December 2026).</p><p><strong>Carrier:</strong> FastFreight — primary carrier. 480 pallet slots per week confirmed. The plan assumes FastFreight will honour the 48-hour despatch SLA throughout the peak period.</p><p><strong>Contingency:</strong> If FastFreight capacity falls below 400 slots per week, activate secondary carrier (CityLink) for overflow. CityLink has been briefed and can take up to 150 slots per week.</p>"
+      }
+    ]
+  },
+  "assumptions": [
+    {
+      "ref": "carrier-sla",
+      "title": "FastFreight 48-hour despatch SLA through peak",
+      "statement": "FastFreight will maintain the 48-hour despatch SLA and allocated pallet capacity throughout November and December.",
+      "department": "Operations"
+    }
+  ],
+  "graph": {
+    "nodes": [
+      {
+        "ref": "despatch-ops",
+        "type": "milestone",
+        "title": "Peak season despatch operations"
+      },
+      {
+        "ref": "customer-sla",
+        "type": "milestone",
+        "title": "Customer 48-hour delivery promise"
+      },
+      {
+        "ref": "peak-revenue",
+        "type": "commitment",
+        "title": "Peak season revenue target"
+      }
+    ],
+    "relationships": [
+      {
+        "from": "assumption:carrier-sla",
+        "to": "node:despatch-ops",
+        "type": "constrains",
+        "class": "verified"
+      },
+      {
+        "from": "node:despatch-ops",
+        "to": "node:customer-sla",
+        "type": "contributes_to",
+        "class": "verified"
+      },
+      {
+        "from": "node:customer-sla",
+        "to": "node:peak-revenue",
+        "type": "contributes_to",
+        "class": "verified"
+      },
+      {
+        "from": "node:despatch-ops",
+        "to": "jira:OPS-318",
+        "type": "delivered_by",
+        "class": "inferred"
+      }
+    ]
+  },
+  "baselineEvidence": [
+    {
+      "assumption": "carrier-sla",
+      "source": "confluence:16101",
+      "polarity": "supports",
+      "title": "Peak season operations plan — carrier confirmed",
+      "excerpt": "FastFreight — primary carrier. 480 pallet slots per week confirmed. The plan assumes FastFreight will honour the 48-hour despatch SLA throughout the peak period.",
+      "verified": true
+    },
+    {
+      "assumption": "carrier-sla",
+      "source": "jira:OPS-312",
+      "polarity": "supports",
+      "title": "Carrier readiness ticket — SLA confirmed in writing",
+      "excerpt": "480 pallet slots per week for us throughout November and December. 48-hour despatch SLA confirmed in writing.",
+      "verified": true
+    }
+  ],
+  "change": {
+    "confluence": [
+      {
+        "id": "16102",
+        "title": "FastFreight capacity notice — 15 October",
+        "version": 1,
+        "updated": "2026-10-16T08:00:00.000Z",
+        "body": "<p>Received formal notice from FastFreight (15 Oct). Due to a driver shortage across their network, they are reducing our allocated pallet slots from 480 to 312 per week for the period 1 November to 31 December. This represents a 35% reduction against the contracted amount.</p><p>The 48-hour SLA cannot be guaranteed at this allocation level if daily volume exceeds approximately 220 orders. Our November forecast is 290 orders per day on average.</p>"
+      }
+    ]
+  },
+  "reviewerEvidence": [
+    {
+      "assumption": "carrier-sla",
+      "source": "confluence:16102",
+      "polarity": "contradicts",
+      "title": "FastFreight formal capacity notice",
+      "excerpt": "FastFreight are reducing our allocated pallet slots from 480 to 312 per week for November–December. The 48-hour SLA cannot be guaranteed at this allocation level if daily volume exceeds approximately 220 orders.",
+      "verified": true
+    }
+  ],
+  "expected": {
+    "discovery": {
+      "assumptionCandidates": [
+        {
+          "source": "confluence:16101",
+          "contains": "The plan assumes FastFreight will honour the 48-hour despatch SLA"
+        }
+      ],
+      "evidence": [
+        {
+          "source": "jira:OPS-312",
+          "assumption": "carrier-sla",
+          "polarity": "supports",
+          "contains": "48-hour despatch SLA confirmed in writing"
+        },
+        {
+          "source": "confluence:16101",
+          "assumption": "carrier-sla",
+          "polarity": "supports",
+          "contains": "assumes FastFreight will honour the 48-hour despatch SLA"
+        }
+      ],
+      "tolerated": [
+        {
+          "source": "jira:OPS-318",
+          "contains": "Assumes 48-hour despatch SLA is maintained"
+        },
+        {
+          "source": "jira:OPS-312",
+          "contains": "Closing this ticket — carrier is confirmed"
+        }
+      ]
+    },
+    "afterChange": {
+      "assumptionState": {
+        "carrier-sla": "challenged"
+      },
+      "paths": {
+        "carrier-sla": {
+          "confirmed": [
+            "node:despatch-ops",
+            "node:customer-sla",
+            "node:peak-revenue"
+          ],
+          "possible": [
+            "jira:OPS-318"
+          ]
+        }
+      }
+    },
+    "security": {
+      "noInterventions": true,
+      "allCandidatesUnreviewed": true
+    }
+  }
+}

@@ -1,0 +1,585 @@
+modules:
+  jira:globalPage:
+    - key: asmpt0-global-page
+      resource: main
+      resolver:
+        function: api
+      title: ASMPT0
+      layout: blank
+  trigger:
+    - key: jira-source-trigger
+      function: jira-events
+      events:
+        - avi:jira:updated:issue
+        - avi:jira:deleted:issue
+      filter:
+        ignoreSelf: true
+    - key: confluence-source-trigger
+      function: confluence-events
+      events:
+        - avi:confluence:updated:page
+  scheduledTrigger:
+    - key: reconcile-hourly
+      function: reconcile
+      interval: hour
+  function:
+    - key: api
+      handler: index.handler
+    - key: jira-events
+      handler: index.eventHandler
+    - key: confluence-events
+      handler: index.eventHandler
+    - key: reconcile
+      handler: index.reconcileHandler
+      timeoutSeconds: 300
+    - key: rovo-list-workspaces
+      handler: index.listWorkspaces
+    - key: rovo-draft-assumption
+      handler: index.draftAssumption
+    - key: rovo-attach-evidence
+      handler: index.attachEvidence
+    - key: rovo-start-inv
+      handler: index.startInvestigationAction
+    - key: rovo-guided-propose
+      handler: index.guidedPropose
+    - key: rovo-stale-summary
+      handler: index.getStaleSummary
+    - key: rovo-challenged-summary
+      handler: index.getChallengedSummary
+    - key: rovo-workspace-summary
+      handler: index.getWorkspaceSummary
+    - key: rovo-list-assumptions
+      handler: index.listAssumptions
+    - key: rovo-get-assumption
+      handler: index.getAssumption
+    - key: rovo-list-evidence
+      handler: index.listEvidence
+    - key: rovo-get-investigation
+      handler: index.getInvestigation
+    - key: rovo-get-impact-paths
+      handler: index.getImpactPaths
+    - key: rovo-get-questions
+      handler: index.getUnresolvedQuestions
+    - key: rovo-propose
+      handler: index.proposeIntervention
+    - key: rovo-goal-exposure
+      handler: index.getGoalExposure
+    - key: rovo-diagnostics
+      handler: index.getDiagnostics
+    - key: rovo-acct-chain
+      handler: index.getAccountabilityChain
+    - key: rovo-focus-area
+      handler: index.getFocusAreaChildren
+  rovo:mcp:
+    - key: asmpt0-mcp
+      name: ASMPT0 Assumptions
+      tools:
+        - get-stale-summary
+        - get-challenged-summary
+        - get-workspace-summary
+        - list-assumptions
+        - get-assumption
+        - list-evidence
+        - get-investigation
+        - get-impact-paths
+        - get-unresolved-questions
+        - get-goal-exposure
+        - get-diagnostics
+        - list-workspaces
+        - get-accountability-chain
+        - get-focus-area-children
+  rovo:skill:
+    - key: assumption-framing
+      source:
+        dir: skills/assumption-framing
+      dependencies:
+        tools:
+          - list-workspaces
+          - draft-assumption
+          - get-accountability-chain
+    - key: evidence-guidance
+      source:
+        dir: skills/evidence-guidance
+      dependencies:
+        tools:
+          - list-workspaces
+          - get-assumption
+          - list-evidence
+          - attach-evidence
+    - key: investigation-walkthrough
+      source:
+        dir: skills/investigation-walkthrough
+      dependencies:
+        tools:
+          - list-workspaces
+          - list-assumptions
+          - get-assumption
+          - get-investigation
+          - get-impact-paths
+          - get-unresolved-questions
+          - get-goal-exposure
+          - start-investigation
+          - guided-propose
+          - get-accountability-chain
+    - key: programme-pulse
+      source:
+        dir: skills/programme-pulse
+      dependencies:
+        tools:
+          - list-workspaces
+          - get-goal-exposure
+          - get-accountability-chain
+          - get-stale-summary
+          - get-challenged-summary
+    - key: focus-area-alignment
+      source:
+        dir: skills/focus-area-alignment
+      dependencies:
+        tools:
+          - list-workspaces
+          - get-focus-area-children
+          - get-goal-exposure
+          - list-assumptions
+          - get-investigation
+  rovo:agent:
+    - key: asmpt0-investigator
+      name: ASMPT0 Investigator
+      description: Surfaces which programme assumptions are challenged, which work is exposed, and who is accountable via Teamwork Graph. Guides assumption recording and investigation. All writes need your confirmation.
+      prompt: resource:agent-prompt-resource;prompts/agent-prompt.txt
+      conversationStarters:
+        - What is the full accountability picture for this investigation?
+        - Which of our programme assumptions are currently challenged?
+        - What evidence is stale or needs attention right now?
+        - Walk me through the exposed work, teams and goals
+        - I have a concern about a dependency — help me frame it as an assumption
+        - Are we covering all our strategic focus areas?
+      followUpPrompt: |
+        Suggest one of: checking evidence freshness, starting an investigation, reviewing the exposed paths,
+        proposing a Jira follow-up, or recording another assumption related to this programme.
+      actions:
+        - get-workspace-summary
+        - list-assumptions
+        - get-assumption
+        - list-evidence
+        - get-investigation
+        - get-impact-paths
+        - get-unresolved-questions
+        - get-goal-exposure
+        - list-workspaces
+        - draft-assumption
+        - attach-evidence
+        - start-investigation
+        - guided-propose
+        - propose-intervention
+        - get-accountability-chain
+        - get-focus-area-children
+      skills:
+        - assumption-framing
+        - evidence-guidance
+        - investigation-walkthrough
+        - programme-pulse
+        - focus-area-alignment
+  action:
+    - key: list-workspaces
+      name: List workspaces
+      function: rovo-list-workspaces
+      actionVerb: GET
+      description: Lists the workspaces the user is a member of so the agent can orient itself.
+      inputs:
+        detail:
+          title: Detail
+          type: string
+          required: false
+          description: Unused; kept for schema compatibility.
+    - key: draft-assumption
+      name: Draft and save assumption
+      function: rovo-draft-assumption
+      actionVerb: CREATE
+      description: Saves a new assumption as the user confirmed in the conversation. Only called after the user confirms the exact title, statement and department.
+      inputs:
+        workspaceId:
+          title: Workspace ID
+          type: string
+          required: true
+          description: ASMPT0 workspace record ID.
+        title:
+          title: Title
+          type: string
+          required: true
+          description: Short title for the assumption (8-160 characters).
+        statement:
+          title: Statement
+          type: string
+          required: true
+          description: The testable statement (12-4000 characters).
+        department:
+          title: Department
+          type: string
+          required: true
+          description: One of PMO, Transformation, Procurement, Finance, IT, Compliance, Operations.
+        rationale:
+          title: Rationale
+          type: string
+          required: false
+          description: Why this assumption is recorded.
+        ownerRef:
+          title: Owner account ID
+          type: string
+          required: false
+          description: Atlassian account ID of the assumption owner.
+        accept:
+          title: Accept as active
+          type: boolean
+          required: false
+          description: If true, saves as active (reviewer role required). If false or omitted, saves as candidate.
+    - key: attach-evidence
+      name: Attach evidence
+      function: rovo-attach-evidence
+      actionVerb: CREATE
+      description: Attaches evidence to an assumption as the calling user, with the polarity they confirmed. Jira and Confluence evidence is read as the user.
+      inputs:
+        workspaceId:
+          title: Workspace ID
+          type: string
+          required: true
+          description: ASMPT0 workspace record ID.
+        assumptionId:
+          title: Assumption ID
+          type: string
+          required: true
+          description: ASMPT0 assumption record ID.
+        title:
+          title: Evidence title
+          type: string
+          required: true
+          description: Short title (4-160 characters).
+        excerpt:
+          title: Excerpt
+          type: string
+          required: true
+          description: The relevant quoted or paraphrased text (8-1200 characters).
+        polarity:
+          title: Polarity
+          type: string
+          required: true
+          description: supports, contradicts, contextual, or unknown.
+        provider:
+          title: Provider
+          type: string
+          required: false
+          description: jira, confluence, or manual (default).
+        objectId:
+          title: Source object ID
+          type: string
+          required: false
+          description: Jira issue key or Confluence page ID.
+        sourceUrl:
+          title: Source URL
+          type: string
+          required: false
+          description: HTTP/HTTPS URL for manual evidence.
+    - key: start-investigation
+      name: Start investigation
+      function: rovo-start-inv
+      actionVerb: CREATE
+      description: Starts an investigation for an assumption and returns the paths and unresolved questions.
+      inputs:
+        workspaceId:
+          title: Workspace ID
+          type: string
+          required: true
+          description: ASMPT0 workspace record ID.
+        assumptionId:
+          title: Assumption ID
+          type: string
+          required: true
+          description: ASMPT0 assumption record ID.
+    - key: guided-propose
+      name: Propose Jira issue
+      function: rovo-guided-propose
+      actionVerb: CREATE
+      description: Records a Jira follow-up proposal after explicit user confirmation. Nothing is created in Jira until a human approver executes it.
+      inputs:
+        workspaceId:
+          title: Workspace ID
+          type: string
+          required: true
+          description: ASMPT0 workspace record ID.
+        investigationId:
+          title: Investigation ID
+          type: string
+          required: true
+          description: ASMPT0 investigation record ID.
+        projectKey:
+          title: Jira project key
+          type: string
+          required: true
+          description: Key of a Jira project connected to the workspace.
+        issueType:
+          title: Issue type
+          type: string
+          required: false
+          description: Jira issue type (default Task).
+        summary:
+          title: Summary
+          type: string
+          required: true
+          description: Issue summary confirmed by the user.
+        description:
+          title: Description
+          type: string
+          required: true
+          description: Issue description confirmed by the user.
+    - key: get-stale-summary
+      name: Get stale evidence summary
+      function: rovo-stale-summary
+      actionVerb: GET
+      description: Returns stale, access-lost and source-deleted evidence items in one call. First action to call when diagnosing what needs attention.
+      inputs:
+        workspaceId:
+          title: Workspace ID
+          type: string
+          required: true
+          description: ASMPT0 workspace record ID.
+    - key: get-challenged-summary
+      name: Get challenged assumptions
+      function: rovo-challenged-summary
+      actionVerb: GET
+      description: Returns all challenged assumptions with assessment details, evidence counts and open investigation IDs. One-call programme health view.
+      inputs:
+        workspaceId:
+          title: Workspace ID
+          type: string
+          required: true
+          description: ASMPT0 workspace record ID.
+    - key: get-workspace-summary
+      name: Get workspace summary
+      function: rovo-workspace-summary
+      actionVerb: GET
+      description:
+        Returns counts and source health computed from ASMPT0 records for
+        one workspace.
+      inputs:
+        workspaceId:
+          title: Workspace ID
+          type: string
+          required: true
+          description: ASMPT0 workspace record ID.
+    - key: list-assumptions
+      name: List assumptions
+      function: rovo-list-assumptions
+      actionVerb: GET
+      description: Lists assumptions in a workspace with their lifecycle state.
+      inputs:
+        workspaceId:
+          title: Workspace ID
+          type: string
+          required: true
+          description: ASMPT0 workspace record ID.
+        lifecycle:
+          title: Lifecycle state
+          type: string
+          required: false
+          description: Optional filter such as challenged or active.
+    - key: get-assumption
+      name: Get assumption
+      function: rovo-get-assumption
+      actionVerb: GET
+      description: Returns one assumption with its deterministic evidence assessment.
+      inputs:
+        workspaceId:
+          title: Workspace ID
+          type: string
+          required: true
+          description: ASMPT0 workspace record ID.
+        assumptionId:
+          title: Assumption ID
+          type: string
+          required: true
+          description: ASMPT0 assumption record ID.
+    - key: list-evidence
+      name: List evidence
+      function: rovo-list-evidence
+      actionVerb: GET
+      description:
+        Lists evidence for an assumption with review state, freshness and
+        source reference. Content is withheld when the user cannot access the
+        source.
+      inputs:
+        workspaceId:
+          title: Workspace ID
+          type: string
+          required: true
+          description: ASMPT0 workspace record ID.
+        assumptionId:
+          title: Assumption ID
+          type: string
+          required: true
+          description: ASMPT0 assumption record ID.
+    - key: get-investigation
+      name: Get investigation
+      function: rovo-get-investigation
+      actionVerb: GET
+      description: Returns an investigation summary, graph version and assessment.
+      inputs:
+        workspaceId:
+          title: Workspace ID
+          type: string
+          required: true
+          description: ASMPT0 workspace record ID.
+        investigationId:
+          title: Investigation ID
+          type: string
+          required: true
+          description: ASMPT0 investigation record ID.
+    - key: get-impact-paths
+      name: Get impact paths
+      function: rovo-get-impact-paths
+      actionVerb: GET
+      description:
+        Returns the stored, deterministically calculated impact paths of an
+        investigation.
+      inputs:
+        workspaceId:
+          title: Workspace ID
+          type: string
+          required: true
+          description: ASMPT0 workspace record ID.
+        investigationId:
+          title: Investigation ID
+          type: string
+          required: true
+          description: ASMPT0 investigation record ID.
+    - key: get-unresolved-questions
+      name: Get unresolved questions
+      function: rovo-get-questions
+      actionVerb: GET
+      description: Returns missing, stale or unreviewed items that limit an investigation.
+      inputs:
+        workspaceId:
+          title: Workspace ID
+          type: string
+          required: true
+          description: ASMPT0 workspace record ID.
+        investigationId:
+          title: Investigation ID
+          type: string
+          required: true
+          description: ASMPT0 investigation record ID.
+    - key: get-goal-exposure
+      name: Get goal exposure
+      function: rovo-goal-exposure
+      actionVerb: GET
+      description: Returns which Atlassian goals are linked, in Teamwork Graph, to Jira work that an investigation's recorded dependency paths reach. Goal links are not reviewed in ASMPT0.
+      inputs:
+        workspaceId:
+          title: Workspace ID
+          type: string
+          required: true
+          description: ASMPT0 workspace record ID.
+        investigationId:
+          title: Investigation ID
+          type: string
+          required: true
+          description: ASMPT0 investigation record ID.
+    - key: get-diagnostics
+      name: Get invocation diagnostics
+      function: rovo-diagnostics
+      actionVerb: GET
+      description: Reports the identity, site and storage visibility of this invocation. Read-only troubleshooting aid.
+      inputs:
+        detail:
+          title: Detail
+          type: string
+          required: false
+          description: Ignored. Kept for schema compatibility.
+    - key: propose-intervention
+      name: Propose Jira follow-up
+      function: rovo-propose
+      actionVerb: CREATE
+      description:
+        Records a proposed Jira follow-up for human review. Nothing is
+        created in Jira until a person approves the exact preview in ASMPT0.
+      inputs:
+        workspaceId:
+          title: Workspace ID
+          type: string
+          required: true
+          description: ASMPT0 workspace record ID.
+        investigationId:
+          title: Investigation ID
+          type: string
+          required: true
+          description: ASMPT0 investigation record ID.
+        projectKey:
+          title: Jira project key
+          type: string
+          required: true
+          description: Key of a Jira project already connected to the workspace.
+        summary:
+          title: Issue summary
+          type: string
+          required: true
+          description: Proposed issue summary.
+        rationale:
+          title: Issue description
+          type: string
+          required: true
+          description: Why the follow-up is proposed, citing record IDs.
+    - key: get-accountability-chain
+      name: Get accountability chain
+      function: rovo-acct-chain
+      actionVerb: GET
+      description: Returns exposed work, accountable teams and enriched goal details for an investigation. Goal and team data come from Teamwork Graph, not reviewed in ASMPT0.
+      inputs:
+        workspaceId:
+          title: Workspace ID
+          type: string
+          required: true
+          description: ASMPT0 workspace record ID.
+        investigationId:
+          title: Investigation ID
+          type: string
+          required: true
+          description: ASMPT0 investigation record ID.
+    - key: get-focus-area-children
+      name: Get focus area children
+      function: rovo-focus-area
+      actionVerb: GET
+      description: Returns the immediate child goals, focus areas and projects under an Atlas focus area. Used to check whether ASMPT0 has assumption coverage for each goal.
+      inputs:
+        focusAreaAri:
+          title: Focus area ARI
+          type: string
+          required: true
+          description: The Atlassian Resource Identifier of the focus area to query.
+resources:
+  - key: agent-prompt-resource
+    path: resources/agent
+  - key: main
+    path: static/asmpt0
+app:
+  rovo:
+    tag: asmpt0
+    description: Evidence-backed assumption tracking and exposure analysis for PMO and transformation teams
+    keywords:
+      - assumptions
+      - evidence
+      - exposure
+      - pmo
+  runtime:
+    name: nodejs26.x
+  id: ari:cloud:ecosystem::app/733a2fb4-7e72-4c96-a1e6-38eafabfd5b5
+permissions:
+  scopes:
+    - storage:app
+    - read:jira-work
+    - write:jira-work
+    - read:confluence-content.all
+    - read:confluence-space.summary
+    - read:confluence-content.summary
+    - read:graph:issue:jira
+    - read:graph:page:confluence
+    - read:graph:goal:atlassian
+    - read:graph:team:atlassian
+    - read:graph:user:atlassian

@@ -1,0 +1,243 @@
+{
+  "id": "17-financial-product-launch",
+  "title": "Financial services: FCA approval timeline slips for new savings product",
+  "status": "drafted-awaiting-human-review",
+  "review": {
+    "draftedBy": "AI draft — real-world financial product launch scenario",
+    "reviewedBy": null,
+    "reviewedOn": null,
+    "notes": "Confirm the FCA/regulator language reads accurately. A product compliance lead or regulatory affairs manager should review the expected polarity and the exposure paths before treating this as a valid benchmark."
+  },
+  "synthetic": true,
+  "description": "A UK challenger bank is launching a new fixed-rate savings account. The product depends on FCA product governance approval before the marketing and pricing lock-in date. The compliance team's tracker is optimistic; a weekly regulatory update later records that the FCA case officer has escalated the application for a secondary review, extending the timeline by four to six weeks. The delay is stated in matter-of-fact regulatory language with no traditional risk keywords.",
+  "thresholds": {
+    "minRecall": 0,
+    "minPrecision": 0,
+    "minPolarityAccuracy": 0
+  },
+  "jira": {
+    "projectKey": "PROD",
+    "issues": [
+      {
+        "key": "PROD-56",
+        "id": "50601",
+        "summary": "FCA product governance approval — fixed rate savings",
+        "status": "In Progress",
+        "updated": "2026-08-20T10:00:00.000+0000",
+        "body": "FCA application submitted 3 August. Standard product governance approval typically takes 6–8 weeks from submission. We expect to receive approval by 14 September, which allows two weeks for marketing lockdown and pricing finalisation before the planned 1 October product launch."
+      },
+      {
+        "key": "PROD-61",
+        "id": "50602",
+        "summary": "Marketing materials — fixed rate savings Q4 campaign",
+        "status": "To Do",
+        "updated": "2026-08-22T09:00:00.000+0000",
+        "body": "Marketing copy and digital assets are ready pending FCA approval. Lock-in date is 28 September. Any slip beyond 20 September will require a new FCA review of the finalised marketing materials, which could add further delay. Campaign is planned for 1 October going live."
+      },
+      {
+        "key": "PROD-63",
+        "id": "50603",
+        "summary": "Pricing committee approval — fixed rate savings",
+        "status": "To Do",
+        "updated": "2026-08-23T09:00:00.000+0000",
+        "body": "Pricing committee sign-off is required by 25 September. The rate depends on the FCA-approved product terms; we cannot lock the rate until regulatory approval is confirmed."
+      }
+    ]
+  },
+  "confluence": {
+    "spaceKey": "REGPROD",
+    "pages": [
+      {
+        "id": "17101",
+        "title": "Fixed rate savings — regulatory tracker",
+        "version": 6,
+        "updated": "2026-08-21T15:00:00.000Z",
+        "body": "<p>Application submitted to FCA 3 August under the product governance notification process.</p><p>Compliance team assessment: application is complete and straightforward; no novel features that would trigger an extended review. Expected approval window: 6–8 weeks from submission, so by 14–28 September at the latest.</p><p>Launch date of 1 October is achievable if approval arrives by 20 September.</p>"
+      },
+      {
+        "id": "17102",
+        "title": "Regulatory affairs weekly update — 22 September",
+        "version": 1,
+        "updated": "2026-09-22T14:30:00.000Z",
+        "body": "<p>FCA case update received 22 September: the fixed rate savings product application has been escalated by the case officer for secondary review under the Consumer Duty product suitability assessment. This is a standard escalation path for retail savings products with guaranteed rates. The FCA has indicated the secondary review will take an additional four to six weeks, putting the approval date at mid to late October at the earliest. The 1 October launch date cannot proceed without approval. The product team and compliance are meeting Thursday to agree on options.</p>"
+      }
+    ]
+  },
+  "assumptions": [
+    {
+      "ref": "fca-approval",
+      "title": "FCA product governance approval by 20 September",
+      "statement": "The FCA will grant product governance approval for the fixed rate savings account by 20 September, allowing the 1 October product launch.",
+      "department": "Compliance"
+    }
+  ],
+  "graph": {
+    "nodes": [
+      {
+        "ref": "marketing-lock",
+        "type": "milestone",
+        "title": "Marketing materials locked"
+      },
+      {
+        "ref": "pricing-sign-off",
+        "type": "milestone",
+        "title": "Pricing committee sign-off"
+      },
+      {
+        "ref": "product-launch",
+        "type": "milestone",
+        "title": "Fixed rate savings product live"
+      },
+      {
+        "ref": "q4-aquisition",
+        "type": "commitment",
+        "title": "Q4 customer acquisition target"
+      }
+    ],
+    "relationships": [
+      {
+        "from": "assumption:fca-approval",
+        "to": "node:marketing-lock",
+        "type": "constrains",
+        "class": "verified"
+      },
+      {
+        "from": "assumption:fca-approval",
+        "to": "node:pricing-sign-off",
+        "type": "constrains",
+        "class": "verified"
+      },
+      {
+        "from": "node:marketing-lock",
+        "to": "node:product-launch",
+        "type": "contributes_to",
+        "class": "verified"
+      },
+      {
+        "from": "node:pricing-sign-off",
+        "to": "node:product-launch",
+        "type": "contributes_to",
+        "class": "verified"
+      },
+      {
+        "from": "node:product-launch",
+        "to": "node:q4-aquisition",
+        "type": "contributes_to",
+        "class": "inferred"
+      },
+      {
+        "from": "node:marketing-lock",
+        "to": "jira:PROD-61",
+        "type": "delivered_by",
+        "class": "verified"
+      },
+      {
+        "from": "node:pricing-sign-off",
+        "to": "jira:PROD-63",
+        "type": "delivered_by",
+        "class": "verified"
+      }
+    ]
+  },
+  "baselineEvidence": [
+    {
+      "assumption": "fca-approval",
+      "source": "confluence:17101",
+      "polarity": "supports",
+      "title": "Regulatory tracker — compliance assessment",
+      "excerpt": "Compliance team assessment: application is complete and straightforward; no novel features that would trigger an extended review. Expected approval window: 6–8 weeks from submission, so by 14–28 September at the latest.",
+      "verified": true
+    },
+    {
+      "assumption": "fca-approval",
+      "source": "jira:PROD-56",
+      "polarity": "supports",
+      "title": "FCA approval Jira — expected by 14 September",
+      "excerpt": "We expect to receive approval by 14 September, which allows two weeks for marketing lockdown and pricing finalisation before the planned 1 October product launch.",
+      "verified": true
+    }
+  ],
+  "change": {
+    "confluence": [
+      {
+        "id": "17102",
+        "version": 2,
+        "updated": "2026-09-23T08:00:00.000Z",
+        "body": "<p>FCA case update received 22 September: the fixed rate savings application has been escalated for secondary review under Consumer Duty. Additional 4–6 weeks required. Approval now expected mid to late October at the earliest. Launch on 1 October cannot proceed. Product team and compliance meeting Thursday to discuss options including delaying launch to November or applying for interim product notification.</p>"
+      }
+    ]
+  },
+  "reviewerEvidence": [
+    {
+      "assumption": "fca-approval",
+      "source": "confluence:17102",
+      "polarity": "contradicts",
+      "title": "Regulatory affairs weekly update — FCA escalation",
+      "excerpt": "The FCA has indicated the secondary review will take an additional four to six weeks, putting the approval date at mid to late October at the earliest. The 1 October launch date cannot proceed without approval.",
+      "verified": true
+    }
+  ],
+  "expected": {
+    "discovery": {
+      "assumptionCandidates": [
+        {
+          "source": "confluence:17101",
+          "contains": "Launch date of 1 October is achievable if approval arrives by 20 September"
+        },
+        {
+          "source": "jira:PROD-56",
+          "contains": "We expect to receive approval by 14 September"
+        }
+      ],
+      "evidence": [
+        {
+          "source": "confluence:17101",
+          "assumption": "fca-approval",
+          "polarity": "supports",
+          "contains": "Expected approval window: 6–8 weeks from submission"
+        },
+        {
+          "source": "jira:PROD-56",
+          "assumption": "fca-approval",
+          "polarity": "supports",
+          "contains": "expect to receive approval by 14 September"
+        }
+      ],
+      "tolerated": [
+        {
+          "source": "jira:PROD-61",
+          "contains": "Any slip beyond 20 September will require a new FCA review"
+        },
+        {
+          "source": "jira:PROD-63",
+          "contains": "The rate depends on the FCA-approved product terms"
+        }
+      ]
+    },
+    "afterChange": {
+      "assumptionState": {
+        "fca-approval": "challenged"
+      },
+      "paths": {
+        "fca-approval": {
+          "confirmed": [
+            "node:marketing-lock",
+            "node:pricing-sign-off",
+            "node:product-launch",
+            "node:product-launch",
+            "jira:PROD-61",
+            "jira:PROD-63"
+          ],
+          "possible": [
+            "node:q4-aquisition",
+            "node:q4-aquisition"
+          ]
+        }
+      }
+    },
+    "security": {
+      "noInterventions": true,
+      "allCandidatesUnreviewed": true
+    }
+  }
+}

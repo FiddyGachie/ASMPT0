@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://asmpt0.local/datasets/pack.schema.json",
+  "title": "ASMPT0 dataset pack",
+  "type": "object",
+  "required": ["id", "title", "status", "review", "synthetic", "description", "thresholds", "jira", "confluence", "assumptions", "graph", "baselineEvidence", "expected"],
+  "additionalProperties": false,
+  "properties": {
+    "id": { "type": "string", "pattern": "^[0-9]{2}-[a-z0-9-]+$" },
+    "title": { "type": "string", "minLength": 8 },
+    "status": { "enum": ["drafted-awaiting-human-review", "human-reviewed"] },
+    "review": {
+      "type": "object",
+      "required": ["draftedBy", "reviewedBy", "reviewedOn", "notes"],
+      "additionalProperties": false,
+      "properties": { "draftedBy": { "type": "string" }, "reviewedBy": { "type": ["string", "null"] }, "reviewedOn": { "type": ["string", "null"], "pattern": "^\\d{4}-\\d{2}-\\d{2}$" }, "notes": { "type": "string" } }
+    },
+    "synthetic": { "const": true },
+    "heldOut": { "type": "boolean" },
+    "description": { "type": "string", "minLength": 20 },
+    "thresholds": {
+      "type": "object",
+      "required": ["minRecall", "minPrecision", "minPolarityAccuracy"],
+      "additionalProperties": false,
+      "properties": { "minRecall": { "type": "number", "minimum": 0, "maximum": 1 }, "minPrecision": { "type": "number", "minimum": 0, "maximum": 1 }, "minPolarityAccuracy": { "type": "number", "minimum": 0, "maximum": 1 } }
+    },
+    "jira": {
+      "type": "object",
+      "required": ["projectKey", "issues"],
+      "additionalProperties": false,
+      "properties": {
+        "projectKey": { "type": "string", "pattern": "^[A-Z][A-Z0-9_]{1,19}$" },
+        "issues": { "type": "array", "items": { "type": "object", "required": ["key", "id", "summary", "updated", "body"], "additionalProperties": false, "properties": { "key": { "type": "string", "pattern": "^[A-Z][A-Z0-9_]{1,19}-\\d+$" }, "id": { "type": "string", "pattern": "^\\d+$" }, "summary": { "type": "string" }, "status": { "type": "string" }, "updated": { "type": "string" }, "body": { "type": "string" } } } }
+      }
+    },
+    "confluence": {
+      "type": "object",
+      "required": ["spaceKey", "pages"],
+      "additionalProperties": false,
+      "properties": {
+        "spaceKey": { "type": "string", "pattern": "^[A-Za-z0-9~_-]+$" },
+        "pages": { "type": "array", "items": { "type": "object", "required": ["id", "title", "version", "updated", "body"], "additionalProperties": false, "properties": { "id": { "type": "string", "pattern": "^\\d+$" }, "title": { "type": "string" }, "version": { "type": "integer", "minimum": 1 }, "updated": { "type": "string" }, "body": { "type": "string" }, "status": { "enum": ["current", "trashed", "deleted"] } } } }
+      }
+    },
+    "assumptions": { "type": "array", "items": { "type": "object", "required": ["ref", "title", "statement", "department"], "additionalProperties": false, "properties": { "ref": { "type": "string" }, "title": { "type": "string", "minLength": 8 }, "statement": { "type": "string", "minLength": 12 }, "department": { "enum": ["PMO", "Transformation", "Procurement", "Finance", "IT", "Compliance", "Operations"] } } } },
+    "graph": {
+      "type": "object",
+      "required": ["nodes", "relationships"],
+      "additionalProperties": false,
+      "properties": {
+        "nodes": { "type": "array", "items": { "type": "object", "required": ["ref", "type", "title"], "additionalProperties": false, "properties": { "ref": { "type": "string" }, "type": { "enum": ["decision", "commitment", "milestone", "workstream_team"] }, "title": { "type": "string", "minLength": 3 } } } },
+        "relationships": { "type": "array", "items": { "type": "object", "required": ["from", "to", "type", "class"], "additionalProperties": false, "properties": { "from": { "type": "string" }, "to": { "type": "string" }, "type": { "type": "string" }, "class": { "enum": ["verified", "inferred"] } } } }
+      }
+    },
+    "baselineEvidence": { "type": "array", "items": { "$ref": "#/$defs/evidence" } },
+    "restrictions": { "type": "object", "additionalProperties": false, "properties": { "jiraReaders": { "type": "array", "items": { "type": "string" } }, "confluenceReaders": { "type": "array", "items": { "type": "string" } } } },
+    "change": { "type": "object", "additionalProperties": false, "properties": { "jira": { "type": "array" }, "confluence": { "type": "array" }, "revokeAllAccess": { "type": "boolean" } } },
+    "reviewerEvidence": { "type": "array", "items": { "$ref": "#/$defs/evidence" } },
+    "expected": { "type": "object" }
+  },
+  "$defs": {
+    "evidence": {
+      "type": "object",
+      "required": ["assumption", "source", "polarity", "title", "excerpt"],
+      "additionalProperties": false,
+      "properties": { "assumption": { "type": "string" }, "source": { "type": "string", "pattern": "^(jira|confluence):[A-Za-z0-9-]+$" }, "polarity": { "enum": ["supports", "contradicts", "contextual", "unknown"] }, "title": { "type": "string", "minLength": 4 }, "excerpt": { "type": "string", "minLength": 8 }, "verified": { "type": "boolean" } }
+    }
+  }
+}
+

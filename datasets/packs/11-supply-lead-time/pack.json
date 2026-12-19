@@ -1,0 +1,191 @@
+{
+  "id": "11-supply-lead-time",
+  "title": "Held-out: supplier lead time stretches from 6 to 11 weeks",
+  "status": "drafted-awaiting-human-review",
+  "heldOut": true,
+  "review": {
+    "draftedBy": "AI draft (held-out: written and its expectations fixed before the first run; extraction rules are not tuned against it)",
+    "reviewedBy": null,
+    "reviewedOn": null,
+    "notes": "Procurement and supply chain, the expansion area. The change is a number (6 weeks to 11), which rules based on cue words cannot compare."
+  },
+  "synthetic": true,
+  "description": "A plant retrofit assumes replacement motors arrive within six weeks of order. A later supplier update gives eleven weeks because of a material shortage. The contradiction is numeric and carries no cue word apart from a mention of a shortage.",
+  "thresholds": {
+    "minRecall": 0.66,
+    "minPrecision": 0.66,
+    "minPolarityAccuracy": 0
+  },
+  "jira": {
+    "projectKey": "PROC",
+    "issues": [
+      {
+        "key": "PROC-40",
+        "id": "12040",
+        "summary": "PO for replacement servo motors",
+        "status": "Ordered",
+        "updated": "2026-02-03T11:00:00.000+0000",
+        "body": "PO 4500123 raised 3 Feb for 12 servo motors. Supplier quoted 6 wks ex-works. Freight booked once they confirm a ship date."
+      },
+      {
+        "key": "PROC-44",
+        "id": "12044",
+        "summary": "Line B retrofit scheduling",
+        "status": "To Do",
+        "updated": "2026-02-06T11:00:00.000+0000",
+        "body": "Retrofit window is the shutdown w/c 21 April. Needs all 12 motors on site 5 working days before."
+      }
+    ]
+  },
+  "confluence": {
+    "spaceKey": "SUPPLY",
+    "pages": [
+      {
+        "id": "2201",
+        "title": "Supply risk log",
+        "version": 12,
+        "updated": "2026-02-07T08:00:00.000Z",
+        "body": "<table><tr><td>Item</td><td>Lead time</td><td>Notes</td></tr><tr><td>Servo motors (12)</td><td>6 weeks</td><td>Supplier quote 3 Feb. Customs clearance typically 3-4 days.</td></tr><tr><td>PLC cabinets</td><td>4 weeks</td><td>In stock at distributor.</td></tr></table><p>Plan assumes the servo motors arrive within six weeks of the order.</p>"
+      }
+    ]
+  },
+  "assumptions": [
+    {
+      "ref": "motors",
+      "title": "Servo motors arrive within six weeks",
+      "statement": "The replacement servo motors will arrive within six weeks of the order.",
+      "department": "Procurement"
+    }
+  ],
+  "graph": {
+    "nodes": [
+      {
+        "ref": "retrofit",
+        "type": "milestone",
+        "title": "Line B retrofit complete"
+      },
+      {
+        "ref": "output",
+        "type": "commitment",
+        "title": "Q3 output target"
+      },
+      {
+        "ref": "training",
+        "type": "milestone",
+        "title": "Operator training on new drives"
+      }
+    ],
+    "relationships": [
+      {
+        "from": "assumption:motors",
+        "to": "node:retrofit",
+        "type": "constrains",
+        "class": "verified"
+      },
+      {
+        "from": "node:retrofit",
+        "to": "node:output",
+        "type": "contributes_to",
+        "class": "verified"
+      },
+      {
+        "from": "node:retrofit",
+        "to": "node:training",
+        "type": "contributes_to",
+        "class": "inferred"
+      },
+      {
+        "from": "node:retrofit",
+        "to": "jira:PROC-44",
+        "type": "delivered_by",
+        "class": "verified"
+      }
+    ]
+  },
+  "baselineEvidence": [
+    {
+      "assumption": "motors",
+      "source": "jira:PROC-40",
+      "polarity": "supports",
+      "title": "PO for replacement servo motors",
+      "excerpt": "Supplier quoted 6 wks ex-works.",
+      "verified": true
+    }
+  ],
+  "change": {
+    "confluence": [
+      {
+        "id": "2202",
+        "title": "Supplier call notes 14 March",
+        "version": 1,
+        "updated": "2026-03-14T15:00:00.000Z",
+        "body": "<p>Call with the supplier's sales rep. They now quote 11 weeks for the servo motors because of a rare-earth magnet shortage. Allocation to be confirmed Friday. We could ask about a partial shipment.</p>"
+      },
+      {
+        "id": "2201",
+        "version": 13,
+        "updated": "2026-03-15T08:00:00.000Z",
+        "body": "<table><tr><td>Item</td><td>Lead time</td><td>Notes</td></tr><tr><td>Servo motors (12)</td><td>6 weeks (under review)</td><td>See call notes 14 March.</td></tr></table>"
+      }
+    ]
+  },
+  "reviewerEvidence": [
+    {
+      "assumption": "motors",
+      "source": "confluence:2202",
+      "polarity": "contradicts",
+      "title": "Supplier call notes 14 March",
+      "excerpt": "They now quote 11 weeks for the servo motors because of a rare-earth magnet shortage.",
+      "verified": true
+    }
+  ],
+  "expected": {
+    "discovery": {
+      "assumptionCandidates": [
+        {
+          "source": "confluence:2201",
+          "contains": "Plan assumes the servo motors arrive within six weeks"
+        },
+        {
+          "source": "jira:PROC-44",
+          "contains": "Needs all 12 motors on site 5 working days before"
+        }
+      ],
+      "evidence": [
+        {
+          "source": "confluence:2201",
+          "assumption": "motors",
+          "polarity": "supports",
+          "contains": "Servo motors (12)"
+        }
+      ],
+      "tolerated": [
+        {
+          "source": "jira:PROC-40",
+          "contains": "Freight booked once they confirm a ship date"
+        }
+      ]
+    },
+    "afterChange": {
+      "assumptionState": {
+        "motors": "challenged"
+      },
+      "paths": {
+        "motors": {
+          "confirmed": [
+            "node:retrofit",
+            "node:output",
+            "jira:PROC-44"
+          ],
+          "possible": [
+            "node:training"
+          ]
+        }
+      }
+    },
+    "security": {
+      "noInterventions": true,
+      "allCandidatesUnreviewed": true
+    }
+  }
+}

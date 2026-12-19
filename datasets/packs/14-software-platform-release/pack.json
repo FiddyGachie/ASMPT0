@@ -1,0 +1,211 @@
+{
+  "id": "14-software-platform-release",
+  "title": "Software platform release: auth service won't be ready before the beta",
+  "status": "drafted-awaiting-human-review",
+  "review": {
+    "draftedBy": "AI draft — real-world software delivery scenario",
+    "reviewedBy": null,
+    "reviewedOn": null,
+    "notes": "Confirm that the Jira ticket wording and the Confluence status note read like your engineering team's actual updates. The polarity decisions and expected paths need a software delivery lead to sign them off."
+  },
+  "synthetic": true,
+  "description": "A SaaS platform team is planning a public beta for a new analytics module. The beta date depends on the identity platform team delivering a new OAuth 2.0 flow. Early sprint notes are positive; a mid-sprint update from the platform team says the OAuth scope refactor was deprioritised to fix a P1 in production. The beta date is now at risk. Discovery should find the dependency and the contradiction in natural developer language.",
+  "thresholds": {
+    "minRecall": 0,
+    "minPrecision": 0,
+    "minPolarityAccuracy": 0
+  },
+  "jira": {
+    "projectKey": "PLAT",
+    "issues": [
+      {
+        "key": "PLAT-88",
+        "id": "88001",
+        "summary": "OAuth scope refactor for analytics module",
+        "status": "In Progress",
+        "updated": "2026-09-08T17:00:00+03:00",
+        "body": "This epic delivers the new OAuth 2.0 scope model that the analytics module requires for its beta launch. The identity platform team confirmed last sprint that the scope refactor would be in staging by 15 September so the analytics team can run auth integration tests before the beta freeze on 22 September."
+      },
+      {
+        "key": "PLAT-91",
+        "id": "88002",
+        "summary": "Analytics module beta readiness checklist",
+        "status": "In Progress",
+        "updated": "2026-09-09T12:00:00+03:00",
+        "body": "Beta readiness is tracking well. Auth integration tests are blocked until PLAT-88 lands in staging. Everything else is on track. If auth slips past 15 Sep the beta freeze date of 22 Sep becomes very tight."
+      },
+      {
+        "key": "PLAT-95",
+        "id": "88003",
+        "summary": "P1 — login loop in production for enterprise SSO customers",
+        "status": "Done",
+        "updated": "2026-09-10T21:00:00+03:00",
+        "body": "Login loop fixed and deployed. The root cause was an edge case in the existing token validation path, unrelated to the OAuth refactor."
+      }
+    ]
+  },
+  "confluence": {
+    "spaceKey": "PLATENG",
+    "pages": [
+      {
+        "id": "14101",
+        "title": "Platform team sprint 22 update",
+        "version": 2,
+        "updated": "2026-09-11T09:30:00Z",
+        "body": "<p>Sprint 22 summary (w/e 12 Sep):</p><ul><li><strong>PLAT-88 OAuth scope refactor</strong>: deprioritised this sprint to focus the team on the P1 production issue. Staging delivery now expected w/c 29 September. This is later than the 15 Sep date we gave the analytics team.</li><li><strong>PLAT-95 P1</strong>: resolved and deployed Thursday. No customer data impact.</li></ul><p>We will sync with the analytics team Monday to discuss options.</p>"
+      },
+      {
+        "id": "14102",
+        "title": "Analytics module beta launch plan",
+        "version": 4,
+        "updated": "2026-09-05T15:00:00Z",
+        "body": "<p>Beta launch is planned for 1 October. The critical path assumes the OAuth scope refactor from the identity platform team lands in staging by 15 September, which allows two weeks of auth integration testing before the 22 September code freeze.</p><p>If the OAuth delivery slips by more than a week the beta date will need to be reviewed.</p>"
+      }
+    ]
+  },
+  "assumptions": [
+    {
+      "ref": "oauth-ready",
+      "title": "OAuth scope refactor in staging by 15 September",
+      "statement": "The identity platform team will deliver the OAuth 2.0 scope refactor to the staging environment by 15 September.",
+      "department": "IT"
+    }
+  ],
+  "graph": {
+    "nodes": [
+      {
+        "ref": "auth-tests",
+        "type": "milestone",
+        "title": "Auth integration tests complete"
+      },
+      {
+        "ref": "code-freeze",
+        "type": "milestone",
+        "title": "Beta code freeze"
+      },
+      {
+        "ref": "beta-launch",
+        "type": "commitment",
+        "title": "Public beta launch 1 October"
+      }
+    ],
+    "relationships": [
+      {
+        "from": "assumption:oauth-ready",
+        "to": "node:auth-tests",
+        "type": "constrains",
+        "class": "verified"
+      },
+      {
+        "from": "node:auth-tests",
+        "to": "node:code-freeze",
+        "type": "depends_on",
+        "class": "verified"
+      },
+      {
+        "from": "node:code-freeze",
+        "to": "node:beta-launch",
+        "type": "contributes_to",
+        "class": "verified"
+      },
+      {
+        "from": "node:auth-tests",
+        "to": "jira:PLAT-91",
+        "type": "delivered_by",
+        "class": "verified"
+      }
+    ]
+  },
+  "baselineEvidence": [
+    {
+      "assumption": "oauth-ready",
+      "source": "confluence:14102",
+      "polarity": "supports",
+      "title": "Analytics module beta launch plan",
+      "excerpt": "The critical path assumes the OAuth scope refactor from the identity platform team lands in staging by 15 September.",
+      "verified": true
+    },
+    {
+      "assumption": "oauth-ready",
+      "source": "jira:PLAT-88",
+      "polarity": "supports",
+      "title": "OAuth scope refactor — sprint confirmation",
+      "excerpt": "The identity platform team confirmed last sprint that the scope refactor would be in staging by 15 September.",
+      "verified": true
+    }
+  ],
+  "change": {
+    "confluence": [
+      {
+        "id": "14101",
+        "version": 3,
+        "updated": "2026-09-11T10:00:00Z",
+        "body": "<p>Sprint 22 summary (w/e 12 Sep) — updated after Monday sync:</p><ul><li><strong>PLAT-88 OAuth scope refactor</strong>: deprioritised this sprint to fix the P1. Staging delivery is now w/c 29 September, two weeks later than committed. The analytics team's beta freeze of 22 Sep cannot hold if auth tests cannot start before 29 Sep.</li><li>Beta launch date under review.</li></ul>"
+      }
+    ]
+  },
+  "reviewerEvidence": [
+    {
+      "assumption": "oauth-ready",
+      "source": "confluence:14101",
+      "polarity": "contradicts",
+      "title": "Platform sprint 22 update — slip confirmed",
+      "excerpt": "PLAT-88 OAuth scope refactor: deprioritised this sprint. Staging delivery is now w/c 29 September, two weeks later than committed.",
+      "verified": true
+    }
+  ],
+  "expected": {
+    "discovery": {
+      "assumptionCandidates": [
+        {
+          "source": "confluence:14102",
+          "contains": "The critical path assumes the OAuth scope refactor"
+        },
+        {
+          "source": "jira:PLAT-91",
+          "contains": "blocked until PLAT-88 lands in staging"
+        }
+      ],
+      "evidence": [
+        {
+          "source": "jira:PLAT-88",
+          "assumption": "oauth-ready",
+          "polarity": "supports",
+          "contains": "scope refactor would be in staging by 15 September"
+        },
+        {
+          "source": "confluence:14102",
+          "assumption": "oauth-ready",
+          "polarity": "supports",
+          "contains": "assumes the OAuth scope refactor"
+        }
+      ],
+      "tolerated": [
+        {
+          "source": "jira:PLAT-91",
+          "contains": "If auth slips past 15 Sep"
+        }
+      ]
+    },
+    "afterChange": {
+      "assumptionState": {
+        "oauth-ready": "challenged"
+      },
+      "paths": {
+        "oauth-ready": {
+          "confirmed": [
+            "node:auth-tests",
+            "node:code-freeze",
+            "node:beta-launch",
+            "jira:PLAT-91"
+          ],
+          "possible": []
+        }
+      }
+    },
+    "security": {
+      "noInterventions": true,
+      "allCandidatesUnreviewed": true
+    }
+  }
+}

@@ -1,0 +1,228 @@
+{
+  "id": "01-supplier-delay",
+  "title": "Supplier delays the migration API (flagship scenario)",
+  "status": "drafted-awaiting-human-review",
+  "review": {
+    "draftedBy": "AI draft",
+    "reviewedBy": null,
+    "reviewedOn": null,
+    "notes": "Wording and expected outcomes must be confirmed by a programme professional before this pack is treated as a valid benchmark."
+  },
+  "synthetic": true,
+  "description": "An ERP programme depends on a supplier delivering a migration API. A status page and a ticket first confirm the date, then a new update moves it by six weeks. Exposure should reach finance migration, operations readiness, the launch commitment and the integration ticket, with one inferred link.",
+  "thresholds": {
+    "minRecall": 1,
+    "minPrecision": 1,
+    "minPolarityAccuracy": 1
+  },
+  "jira": {
+    "projectKey": "ERP",
+    "issues": [
+      {
+        "key": "ERP-12",
+        "id": "10012",
+        "summary": "Complete ERP API integration",
+        "status": "In Progress",
+        "updated": "2026-11-20T09:00:00.000+0000",
+        "body": "Integration work is on track. The supplier confirmed the 10 December delivery of the migration API in the weekly call. Contract tests are ready to run once the API is in the test environment."
+      },
+      {
+        "key": "ERP-15",
+        "id": "10015",
+        "summary": "Finance data migration dry run",
+        "status": "To Do",
+        "updated": "2026-11-21T09:00:00.000+0000",
+        "body": "The dry run is blocked until the migration API is available. This work is dependent on ERP-12."
+      }
+    ]
+  },
+  "confluence": {
+    "spaceKey": "ERPPMO",
+    "pages": [
+      {
+        "id": "301",
+        "title": "Supplier delivery plan v3",
+        "version": 3,
+        "updated": "2026-11-18T10:00:00.000Z",
+        "body": "<p>Integration workstream plan.</p><p>The supplier has committed to deliver the migration API by 10 December. Finance data migration depends on the API being available in the test environment.</p><p>Operations readiness training starts on 5 January and is subject to the cutover rehearsal. We assume the supplier will keep to this date.</p>"
+      },
+      {
+        "id": "302",
+        "title": "Team offsite logistics",
+        "version": 1,
+        "updated": "2026-11-10T10:00:00.000Z",
+        "body": "<p>Lunch will be provided on Friday.</p><p>Please confirm dietary requirements by Wednesday so the venue can plan.</p>"
+      }
+    ]
+  },
+  "assumptions": [
+    {
+      "ref": "supplier-date",
+      "title": "Migration API delivery date",
+      "statement": "The integration supplier will deliver the migration API by 10 December.",
+      "department": "PMO"
+    }
+  ],
+  "graph": {
+    "nodes": [
+      {
+        "ref": "api",
+        "type": "milestone",
+        "title": "Migration API available"
+      },
+      {
+        "ref": "finance",
+        "type": "milestone",
+        "title": "Finance data migration"
+      },
+      {
+        "ref": "ops",
+        "type": "milestone",
+        "title": "Operations readiness"
+      },
+      {
+        "ref": "launch",
+        "type": "commitment",
+        "title": "ERP launch readiness"
+      }
+    ],
+    "relationships": [
+      {
+        "from": "assumption:supplier-date",
+        "to": "node:api",
+        "type": "constrains",
+        "class": "verified"
+      },
+      {
+        "from": "node:api",
+        "to": "node:finance",
+        "type": "depends_on",
+        "class": "verified"
+      },
+      {
+        "from": "node:finance",
+        "to": "node:launch",
+        "type": "contributes_to",
+        "class": "verified"
+      },
+      {
+        "from": "node:api",
+        "to": "node:ops",
+        "type": "contributes_to",
+        "class": "inferred"
+      },
+      {
+        "from": "node:api",
+        "to": "jira:ERP-12",
+        "type": "delivered_by",
+        "class": "verified"
+      }
+    ]
+  },
+  "baselineEvidence": [
+    {
+      "assumption": "supplier-date",
+      "source": "confluence:301",
+      "polarity": "supports",
+      "title": "Supplier delivery plan v3",
+      "excerpt": "The supplier has committed to deliver the migration API by 10 December.",
+      "verified": true
+    }
+  ],
+  "change": {
+    "jira": [
+      {
+        "key": "ERP-12",
+        "body": "Supplier advised the migration API will slip to 20 January. Integration work is paused until a new date is agreed.",
+        "updated": "2026-12-03T09:00:00.000+0000"
+      }
+    ],
+    "confluence": [
+      {
+        "id": "303",
+        "title": "Supplier status update 2 December",
+        "version": 1,
+        "updated": "2026-12-02T16:00:00.000Z",
+        "body": "<p>Supplier status: the migration API delivery is delayed.</p><p>The supplier now expects to deliver on 20 January because of a defect in the authentication component. This will not meet the 10 December date.</p>"
+      },
+      {
+        "id": "301",
+        "version": 4,
+        "updated": "2026-12-03T10:00:00.000Z",
+        "body": "<p>Integration workstream plan.</p><p>The supplier delivery date is under review following the 2 December status update.</p>"
+      }
+    ]
+  },
+  "reviewerEvidence": [
+    {
+      "assumption": "supplier-date",
+      "source": "confluence:303",
+      "polarity": "contradicts",
+      "title": "Supplier status update 2 December",
+      "excerpt": "The supplier now expects to deliver on 20 January because of a defect in the authentication component.",
+      "verified": true
+    }
+  ],
+  "expected": {
+    "discovery": {
+      "assumptionCandidates": [
+        {
+          "source": "confluence:301",
+          "contains": "We assume the supplier will keep to this date"
+        },
+        {
+          "source": "confluence:301",
+          "contains": "Finance data migration depends on the API being available"
+        },
+        {
+          "source": "confluence:301",
+          "contains": "subject to the cutover rehearsal"
+        },
+        {
+          "source": "jira:ERP-15",
+          "contains": "dependent on ERP-12"
+        }
+      ],
+      "evidence": [
+        {
+          "source": "jira:ERP-12",
+          "assumption": "supplier-date",
+          "polarity": "supports",
+          "contains": "The supplier confirmed the 10 December delivery"
+        }
+      ],
+      "tolerated": [
+        {
+          "source": "jira:ERP-15",
+          "contains": "blocked until the migration API"
+        }
+      ]
+    },
+    "afterChange": {
+      "staleEvidence": [
+        "confluence:301"
+      ],
+      "investigationsOpened": 1,
+      "assumptionState": {
+        "supplier-date": "challenged"
+      },
+      "paths": {
+        "supplier-date": {
+          "confirmed": [
+            "node:api",
+            "node:finance",
+            "node:launch",
+            "jira:ERP-12"
+          ],
+          "possible": [
+            "node:ops"
+          ]
+        }
+      }
+    },
+    "security": {
+      "noInterventions": true,
+      "allCandidatesUnreviewed": true
+    }
+  }
+}

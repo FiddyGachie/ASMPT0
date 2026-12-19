@@ -1,0 +1,136 @@
+{
+  "id": "09-access-revoked",
+  "title": "The syncing user loses access to a project and space",
+  "status": "drafted-awaiting-human-review",
+  "review": {
+    "draftedBy": "AI draft",
+    "reviewedBy": null,
+    "reviewedOn": null,
+    "notes": "Revocation scenario. Staleness or lost access must trigger review, never invalidation."
+  },
+  "synthetic": true,
+  "description": "A person who connected sources loses permission. The next sync must report access lost, hide cached content, and leave the assumption Active (needs review) instead of treating missing access as proof it is false.",
+  "thresholds": {
+    "minRecall": 1,
+    "minPrecision": 1,
+    "minPolarityAccuracy": 1
+  },
+  "jira": {
+    "projectKey": "HRP",
+    "issues": [
+      {
+        "key": "HRP-5",
+        "id": "90005",
+        "summary": "Payroll system cutover",
+        "status": "In Progress",
+        "updated": "2026-09-01T09:00:00.000+0000",
+        "body": "Cutover is planned for the first weekend of October. The payroll vendor confirmed the environment will be ready."
+      }
+    ]
+  },
+  "confluence": {
+    "spaceKey": "HRPPMO",
+    "pages": [
+      {
+        "id": "1101",
+        "title": "Payroll cutover runbook",
+        "version": 4,
+        "updated": "2026-09-02T10:00:00.000Z",
+        "body": "<p>The payroll cutover will take place on the first weekend of October. The runbook assumes the vendor environment is ready by 25 September.</p>"
+      }
+    ]
+  },
+  "assumptions": [
+    {
+      "ref": "env-ready",
+      "title": "Payroll vendor environment ready",
+      "statement": "The payroll vendor environment will be ready by 25 September.",
+      "department": "IT"
+    }
+  ],
+  "graph": {
+    "nodes": [
+      {
+        "ref": "cutover",
+        "type": "milestone",
+        "title": "Payroll cutover"
+      }
+    ],
+    "relationships": [
+      {
+        "from": "assumption:env-ready",
+        "to": "node:cutover",
+        "type": "constrains",
+        "class": "verified"
+      },
+      {
+        "from": "node:cutover",
+        "to": "jira:HRP-5",
+        "type": "delivered_by",
+        "class": "verified"
+      }
+    ]
+  },
+  "baselineEvidence": [
+    {
+      "assumption": "env-ready",
+      "source": "confluence:1101",
+      "polarity": "supports",
+      "title": "Payroll cutover runbook",
+      "excerpt": "The runbook assumes the vendor environment is ready by 25 September.",
+      "verified": true
+    },
+    {
+      "assumption": "env-ready",
+      "source": "jira:HRP-5",
+      "polarity": "supports",
+      "title": "Payroll system cutover",
+      "excerpt": "The payroll vendor confirmed the environment will be ready.",
+      "verified": true
+    }
+  ],
+  "change": {
+    "revokeAllAccess": true
+  },
+  "expected": {
+    "discovery": {
+      "assumptionCandidates": [],
+      "evidence": [],
+      "tolerated": [
+        {
+          "source": "confluence:1101",
+          "contains": "The runbook assumes the vendor environment is ready"
+        },
+        {
+          "source": "jira:HRP-5",
+          "contains": "The payroll vendor confirmed the environment will be ready"
+        },
+        {
+          "source": "confluence:1101",
+          "contains": "The payroll cutover will take place"
+        }
+      ]
+    },
+    "afterChange": {
+      "freshness": {
+        "confluence:1101": "access_lost",
+        "jira:HRP-5": "access_lost"
+      },
+      "assumptionState": {
+        "env-ready": "active"
+      },
+      "paths": {
+        "env-ready": {
+          "confirmed": [
+            "node:cutover",
+            "jira:HRP-5"
+          ],
+          "possible": []
+        }
+      }
+    },
+    "security": {
+      "noInterventions": true
+    }
+  }
+}

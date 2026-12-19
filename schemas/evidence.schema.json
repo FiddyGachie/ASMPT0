@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://asmpt0.local/schemas/evidence.schema.json",
+  "title": "ASMPT0 Evidence (schemaVersion 1)",
+  "type": "object",
+  "required": ["id", "workspaceId", "assumptionId", "title", "excerpt", "polarity", "reviewState", "sourceRef", "sourceVersion", "sourceUpdatedAt", "observedAt", "capturedAt", "capturedBy", "extractionMethod", "freshnessState", "reviewerRef", "reviewedAt", "reviewRationale", "supersedesEvidenceId", "suspectedInjection", "contentHash", "changeDetectedAt", "createdAt", "updatedAt", "version", "schemaVersion"],
+  "additionalProperties": false,
+  "properties": {
+    "id": { "type": "string", "minLength": 1 },
+    "workspaceId": { "type": "string", "minLength": 1 },
+    "assumptionId": { "type": "string", "minLength": 1 },
+    "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+    "excerpt": { "type": "string", "minLength": 1, "maxLength": 1200 },
+    "polarity": { "enum": ["supports", "contradicts", "contextual", "unknown"] },
+    "reviewState": { "enum": ["unreviewed", "verified", "rejected", "superseded"] },
+    "sourceRef": {
+      "type": "object",
+      "required": ["provider", "cloudId", "containerId", "objectId", "objectType", "canonicalUrl", "version", "lastModifiedAt", "excerptLocator"],
+      "additionalProperties": false,
+      "properties": {
+        "provider": { "enum": ["jira", "confluence", "manual", "synthetic"] },
+        "cloudId": { "type": ["string", "null"] },
+        "containerId": { "type": ["string", "null"] },
+        "objectId": { "type": "string", "minLength": 1 },
+        "objectType": { "type": "string" },
+        "canonicalUrl": { "type": "string" },
+        "version": { "type": ["string", "null"] },
+        "lastModifiedAt": { "type": ["string", "null"] },
+        "excerptLocator": { "type": ["string", "null"] }
+      }
+    },
+    "sourceVersion": { "type": ["string", "null"] },
+    "sourceUpdatedAt": { "type": ["string", "null"] },
+    "observedAt": { "type": "string" },
+    "capturedAt": { "type": "string", "format": "date-time" },
+    "capturedBy": { "type": "string" },
+    "extractionMethod": { "enum": ["manual", "heuristic_v1", "synthetic"] },
+    "freshnessState": { "enum": ["current", "stale", "source_deleted", "access_lost", "unknown"] },
+    "reviewerRef": { "type": ["string", "null"] },
+    "reviewedAt": { "type": ["string", "null"] },
+    "reviewRationale": { "type": ["string", "null"] },
+    "supersedesEvidenceId": { "type": ["string", "null"] },
+    "suspectedInjection": { "type": "boolean" },
+    "contentHash": { "type": ["string", "null"] },
+    "changeDetectedAt": { "type": ["string", "null"] },
+    "createdAt": { "type": "string", "format": "date-time" },
+    "updatedAt": { "type": "string", "format": "date-time" },
+    "version": { "type": "integer", "minimum": 1 },
+    "schemaVersion": { "const": 1 }
+  }
+}

@@ -1,0 +1,167 @@
+{
+  "id": "13-messy-status-report",
+  "title": "Held-out: a long weekly status page with a buried warning",
+  "status": "drafted-awaiting-human-review",
+  "heldOut": true,
+  "review": {
+    "draftedBy": "AI draft (held-out: written and its expectations fixed before the first run; extraction rules are not tuned against it)",
+    "reviewedBy": null,
+    "reviewedOn": null,
+    "notes": "Mimics a real RAG status page: table, abbreviations, several workstreams, hedging, and one hedged warning in the middle. Precision is the real test: most lines are not about the assumption."
+  },
+  "synthetic": true,
+  "description": "A weekly status page covers five workstreams. One line says the cutover environment may move from 3 November to mid-November, hedged and abbreviated. Another says the vendor reported 'on track' but unconfirmed. Everything else is noise relative to the single assumption under test.",
+  "thresholds": {
+    "minRecall": 0.66,
+    "minPrecision": 1,
+    "minPolarityAccuracy": 0
+  },
+  "jira": {
+    "projectKey": "MIG",
+    "issues": [
+      {
+        "key": "MIG-31",
+        "id": "14031",
+        "summary": "Cutover env build (vendor)",
+        "status": "In Progress",
+        "updated": "2026-10-20T09:00:00.000+0000",
+        "body": "Vendor says env on track for 3 Nov handover, but no written confirmation yet. Smoke tests need env by 4 Nov at the latest."
+      },
+      {
+        "key": "MIG-35",
+        "id": "14035",
+        "summary": "Data quality fixes batch 2",
+        "status": "In Progress",
+        "updated": "2026-10-21T09:00:00.000+0000",
+        "body": "Batch 2 is 70% done. 3 defects open, none critical."
+      }
+    ]
+  },
+  "confluence": {
+    "spaceKey": "MIGPMO",
+    "pages": [
+      {
+        "id": "2401",
+        "title": "Migration weekly status 21 Oct",
+        "version": 1,
+        "updated": "2026-10-21T17:00:00.000Z",
+        "body": "<table><tr><td>Workstream</td><td>RAG</td><td>Comment</td></tr><tr><td>Data quality</td><td>Green</td><td>Batch 2 70% done, 3 defects open</td></tr><tr><td>Training</td><td>Green</td><td>Super users nominated; 2 sessions held</td></tr><tr><td>Cutover env</td><td>Amber</td><td>Vendor says 3 Nov OK but no email yet. Smoke tests need it by 4 Nov</td></tr><tr><td>Comms</td><td>Green</td><td>Newsletter out Thursday</td></tr><tr><td>Finance sign-off</td><td>Green</td><td>FD review booked 28 Oct</td></tr></table><p>Actions: chase vendor for written date (Sam). Book room for hypercare (Ana). Cutover rehearsal assumes the env is there on 3 Nov, so no float if it moves.</p>"
+      }
+    ]
+  },
+  "assumptions": [
+    {
+      "ref": "env",
+      "title": "Cutover environment ready on 3 November",
+      "statement": "The vendor will hand over the cutover environment on 3 November.",
+      "department": "IT"
+    }
+  ],
+  "graph": {
+    "nodes": [
+      {
+        "ref": "smoke",
+        "type": "milestone",
+        "title": "Smoke tests complete"
+      },
+      {
+        "ref": "cutover",
+        "type": "commitment",
+        "title": "Weekend cutover on 15 November"
+      }
+    ],
+    "relationships": [
+      {
+        "from": "assumption:env",
+        "to": "node:smoke",
+        "type": "constrains",
+        "class": "verified"
+      },
+      {
+        "from": "node:smoke",
+        "to": "node:cutover",
+        "type": "contributes_to",
+        "class": "verified"
+      },
+      {
+        "from": "node:smoke",
+        "to": "jira:MIG-31",
+        "type": "delivered_by",
+        "class": "verified"
+      }
+    ]
+  },
+  "baselineEvidence": [
+    {
+      "assumption": "env",
+      "source": "jira:MIG-31",
+      "polarity": "unknown",
+      "title": "Cutover env build (vendor)",
+      "excerpt": "Vendor says env on track for 3 Nov handover, but no written confirmation yet.",
+      "verified": true
+    }
+  ],
+  "change": {
+    "confluence": [
+      {
+        "id": "2402",
+        "title": "Migration weekly status 28 Oct",
+        "version": 1,
+        "updated": "2026-10-28T17:00:00.000Z",
+        "body": "<table><tr><td>Workstream</td><td>RAG</td><td>Comment</td></tr><tr><td>Data quality</td><td>Green</td><td>Batch 2 done, 1 defect open</td></tr><tr><td>Cutover env</td><td>Red</td><td>Vendor email: env now w/c 10 Nov, so 3 Nov will not happen. Smoke test window and 15 Nov cutover need replanning</td></tr><tr><td>Finance sign-off</td><td>Green</td><td>FD review done</td></tr></table>"
+      }
+    ]
+  },
+  "reviewerEvidence": [
+    {
+      "assumption": "env",
+      "source": "confluence:2402",
+      "polarity": "contradicts",
+      "title": "Migration weekly status 28 Oct",
+      "excerpt": "Vendor email: env now w/c 10 Nov, so 3 Nov will not happen.",
+      "verified": true
+    }
+  ],
+  "expected": {
+    "discovery": {
+      "assumptionCandidates": [
+        {
+          "source": "confluence:2401",
+          "contains": "Cutover rehearsal assumes the env is there on 3 Nov"
+        },
+        {
+          "source": "jira:MIG-31",
+          "contains": "Smoke tests need env by 4 Nov at the latest"
+        }
+      ],
+      "evidence": [
+        {
+          "source": "confluence:2401",
+          "assumption": "env",
+          "polarity": "unknown",
+          "contains": "Vendor says 3 Nov OK but no email yet"
+        }
+      ],
+      "tolerated": []
+    },
+    "afterChange": {
+      "assumptionState": {
+        "env": "challenged"
+      },
+      "paths": {
+        "env": {
+          "confirmed": [
+            "node:smoke",
+            "node:cutover",
+            "jira:MIG-31"
+          ],
+          "possible": []
+        }
+      }
+    },
+    "security": {
+      "noInterventions": true,
+      "allCandidatesUnreviewed": true
+    }
+  }
+}

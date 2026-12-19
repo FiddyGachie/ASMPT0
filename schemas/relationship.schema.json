@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://asmpt0.local/schemas/relationship.schema.json",
+  "title": "ASMPT0 Relationship (schemaVersion 1)",
+  "type": "object",
+  "required": ["id", "workspaceId", "fromNodeType", "fromNodeId", "toNodeType", "toNodeId", "relationshipType", "verificationClass", "reviewState", "status", "rationale", "provenanceEvidenceIds", "sourceRefs", "createdBy", "reviewedBy", "reviewedAt", "reviewRationale", "suggestedVia", "synthetic", "createdAt", "updatedAt", "version", "schemaVersion"],
+  "additionalProperties": false,
+  "properties": {
+    "id": { "type": "string", "minLength": 1 },
+    "workspaceId": { "type": "string", "minLength": 1 },
+    "fromNodeType": { "$ref": "#/$defs/nodeType" },
+    "fromNodeId": { "type": "string", "minLength": 1 },
+    "toNodeType": { "$ref": "#/$defs/nodeType" },
+    "toNodeId": { "type": "string", "minLength": 1 },
+    "relationshipType": { "enum": ["supported_by", "contradicted_by", "supersedes", "owned_by", "informs", "constrains", "depends_on", "commits_to", "delivered_by", "blocks", "contributes_to", "references"] },
+    "verificationClass": { "enum": ["verified", "inferred"] },
+    "reviewState": { "enum": ["proposed", "reviewed", "rejected"] },
+    "status": { "enum": ["active", "retracted"] },
+    "rationale": { "type": "string", "minLength": 8, "maxLength": 1000 },
+    "provenanceEvidenceIds": { "type": "array", "maxItems": 50, "items": { "type": "string" } },
+    "sourceRefs": { "type": "array", "maxItems": 20 },
+    "createdBy": { "type": "string" },
+    "reviewedBy": { "type": ["string", "null"] },
+    "reviewedAt": { "type": ["string", "null"] },
+    "reviewRationale": { "type": ["string", "null"] },
+    "suggestedVia": { "enum": ["teamwork_graph", null] },
+    "synthetic": { "type": "boolean" },
+    "createdAt": { "type": "string", "format": "date-time" },
+    "updatedAt": { "type": "string", "format": "date-time" },
+    "version": { "type": "integer", "minimum": 1 },
+    "schemaVersion": { "const": 1 }
+  },
+  "allOf": [
+    { "if": { "properties": { "reviewState": { "const": "reviewed" } } }, "then": { "properties": { "reviewedBy": { "type": "string" }, "reviewedAt": { "type": "string" } } } }
+  ],
+  "$defs": {
+    "nodeType": { "enum": ["assumption", "evidence", "decision", "commitment", "milestone", "workstream_team", "jira_issue", "confluence_page"] }
+  }
+}
+
+

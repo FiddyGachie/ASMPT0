@@ -1,0 +1,183 @@
+{
+  "id": "10-cross-team-dependency",
+  "title": "Held-out: a sandbox promised by another team slips",
+  "status": "drafted-awaiting-human-review",
+  "heldOut": true,
+  "review": {
+    "draftedBy": "AI draft (held-out: written and its expectations fixed before the first run; extraction rules are not tuned against it)",
+    "reviewedBy": null,
+    "reviewedOn": null,
+    "notes": "Informal chat-style wording, hedging and names, as in real delivery channels. Expect rule-based discovery to struggle."
+  },
+  "synthetic": true,
+  "description": "A customer portal programme waits on another team's SSO sandbox. Early notes sound confident; a later channel summary says capacity was pulled onto outage work and the date is now mid-April. The contradiction is phrased casually with none of the usual alarm words.",
+  "thresholds": {
+    "minRecall": 0.25,
+    "minPrecision": 1,
+    "minPolarityAccuracy": 1
+  },
+  "jira": {
+    "projectKey": "PORT",
+    "issues": [
+      {
+        "key": "PORT-18",
+        "id": "11018",
+        "summary": "SSO integration for customer portal",
+        "status": "Blocked",
+        "updated": "2026-03-04T09:30:00.000+0000",
+        "body": "Waiting on Platform for the SSO sandbox, chased twice. Priya confirmed w/c 24 March again on Tuesday. Can't do the login flow tests without it."
+      },
+      {
+        "key": "PORT-22",
+        "id": "11022",
+        "summary": "Portal UAT preparation",
+        "status": "To Do",
+        "updated": "2026-03-05T09:30:00.000+0000",
+        "body": "UAT scripts are written. Testers booked for 7 April. Nothing to run until SSO works."
+      }
+    ]
+  },
+  "confluence": {
+    "spaceKey": "PORTAL",
+    "pages": [
+      {
+        "id": "2101",
+        "title": "Portal programme: dependencies",
+        "version": 7,
+        "updated": "2026-03-03T14:00:00.000Z",
+        "body": "<ul><li>SSO sandbox from Platform: promised for w/c 24 March (per Priya)</li><li>Content freeze: 28 March</li><li>Pen test slot: booked 14 April</li></ul><p>Portal UAT cannot start until the sandbox is available. We are assuming no further slippage on the Platform side.</p>"
+      }
+    ]
+  },
+  "assumptions": [
+    {
+      "ref": "sso-sandbox",
+      "title": "Platform provides the SSO sandbox",
+      "statement": "The Platform team will provide the SSO sandbox in the week of 24 March.",
+      "department": "IT"
+    }
+  ],
+  "graph": {
+    "nodes": [
+      {
+        "ref": "uat",
+        "type": "milestone",
+        "title": "Portal UAT starts"
+      },
+      {
+        "ref": "golive",
+        "type": "commitment",
+        "title": "Portal go-live in May"
+      }
+    ],
+    "relationships": [
+      {
+        "from": "assumption:sso-sandbox",
+        "to": "node:uat",
+        "type": "constrains",
+        "class": "verified"
+      },
+      {
+        "from": "node:uat",
+        "to": "node:golive",
+        "type": "contributes_to",
+        "class": "verified"
+      },
+      {
+        "from": "node:uat",
+        "to": "jira:PORT-22",
+        "type": "delivered_by",
+        "class": "verified"
+      }
+    ]
+  },
+  "baselineEvidence": [
+    {
+      "assumption": "sso-sandbox",
+      "source": "confluence:2101",
+      "polarity": "supports",
+      "title": "Portal programme: dependencies",
+      "excerpt": "SSO sandbox from Platform: promised for w/c 24 March (per Priya)",
+      "verified": true
+    }
+  ],
+  "change": {
+    "confluence": [
+      {
+        "id": "2102",
+        "title": "Platform weekly summary",
+        "version": 1,
+        "updated": "2026-03-21T16:00:00.000Z",
+        "body": "<p>Outage follow-up has taken most of the team this fortnight, so a few things moved. The SSO sandbox now looks more like mid-April. Will confirm once the capacity picture is clearer.</p>"
+      }
+    ],
+    "jira": [
+      {
+        "key": "PORT-18",
+        "body": "Platform say mid-April for the SSO sandbox now. Login flow tests parked. Not sure UAT on 7 April is still realistic.",
+        "updated": "2026-03-22T09:30:00.000+0000"
+      }
+    ]
+  },
+  "reviewerEvidence": [
+    {
+      "assumption": "sso-sandbox",
+      "source": "confluence:2102",
+      "polarity": "contradicts",
+      "title": "Platform weekly summary",
+      "excerpt": "The SSO sandbox now looks more like mid-April.",
+      "verified": true
+    }
+  ],
+  "expected": {
+    "discovery": {
+      "assumptionCandidates": [
+        {
+          "source": "confluence:2101",
+          "contains": "We are assuming no further slippage"
+        },
+        {
+          "source": "confluence:2101",
+          "contains": "Portal UAT cannot start until the sandbox is available"
+        },
+        {
+          "source": "jira:PORT-22",
+          "contains": "Nothing to run until SSO works"
+        }
+      ],
+      "evidence": [
+        {
+          "source": "jira:PORT-18",
+          "assumption": "sso-sandbox",
+          "polarity": "supports",
+          "contains": "Priya confirmed w/c 24 March again on Tuesday"
+        }
+      ],
+      "tolerated": [
+        {
+          "source": "jira:PORT-18",
+          "contains": "Waiting on Platform for the SSO sandbox"
+        }
+      ]
+    },
+    "afterChange": {
+      "assumptionState": {
+        "sso-sandbox": "challenged"
+      },
+      "paths": {
+        "sso-sandbox": {
+          "confirmed": [
+            "node:uat",
+            "node:golive",
+            "jira:PORT-22"
+          ],
+          "possible": []
+        }
+      }
+    },
+    "security": {
+      "noInterventions": true,
+      "allCandidatesUnreviewed": true
+    }
+  }
+}

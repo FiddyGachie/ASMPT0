@@ -1,0 +1,179 @@
+{
+  "id": "02-budget-approval-slip",
+  "title": "Budget approval slips past the board date",
+  "status": "drafted-awaiting-human-review",
+  "review": {
+    "draftedBy": "AI draft",
+    "reviewedBy": null,
+    "reviewedOn": null,
+    "notes": "Check that finance wording and the expected outcomes are realistic for a transformation programme."
+  },
+  "synthetic": true,
+  "description": "A transformation programme assumes funding is approved at the January board meeting. The finance business partner later reports the item was deferred to March, which exposes hiring and the pilot launch.",
+  "thresholds": {
+    "minRecall": 1,
+    "minPrecision": 1,
+    "minPolarityAccuracy": 1
+  },
+  "jira": {
+    "projectKey": "TRN",
+    "issues": [
+      {
+        "key": "TRN-4",
+        "id": "20004",
+        "summary": "Hire two process analysts",
+        "status": "To Do",
+        "updated": "2026-12-01T09:00:00.000+0000",
+        "body": "Recruitment can start once funding is approved. The hiring plan is contingent on the January board decision."
+      },
+      {
+        "key": "TRN-9",
+        "id": "20009",
+        "summary": "Pilot launch in Operations",
+        "status": "To Do",
+        "updated": "2026-12-02T09:00:00.000+0000",
+        "body": "The pilot will be launched in April if both analysts are in post by February."
+      }
+    ]
+  },
+  "confluence": {
+    "spaceKey": "TRNPMO",
+    "pages": [
+      {
+        "id": "401",
+        "title": "Funding request and timeline",
+        "version": 2,
+        "updated": "2026-11-28T10:00:00.000Z",
+        "body": "<p>The funding request for the transformation programme goes to the board on 21 January.</p><p>We expect the board to approve the budget at that meeting. The CFO has indicated support.</p>"
+      }
+    ]
+  },
+  "assumptions": [
+    {
+      "ref": "budget",
+      "title": "Board approves programme funding",
+      "statement": "The board will approve the transformation budget on 21 January.",
+      "department": "Finance"
+    }
+  ],
+  "graph": {
+    "nodes": [
+      {
+        "ref": "hiring",
+        "type": "milestone",
+        "title": "Analysts hired"
+      },
+      {
+        "ref": "pilot",
+        "type": "commitment",
+        "title": "Operations pilot launch"
+      }
+    ],
+    "relationships": [
+      {
+        "from": "assumption:budget",
+        "to": "node:hiring",
+        "type": "constrains",
+        "class": "verified"
+      },
+      {
+        "from": "node:hiring",
+        "to": "node:pilot",
+        "type": "contributes_to",
+        "class": "verified"
+      },
+      {
+        "from": "node:hiring",
+        "to": "jira:TRN-4",
+        "type": "delivered_by",
+        "class": "verified"
+      }
+    ]
+  },
+  "baselineEvidence": [
+    {
+      "assumption": "budget",
+      "source": "confluence:401",
+      "polarity": "supports",
+      "title": "Funding request and timeline",
+      "excerpt": "We expect the board to approve the budget at that meeting. The CFO has indicated support.",
+      "verified": true
+    }
+  ],
+  "change": {
+    "confluence": [
+      {
+        "id": "402",
+        "title": "Finance update, January board outcome",
+        "version": 1,
+        "updated": "2026-01-22T09:00:00.000Z",
+        "body": "<p>The board deferred the transformation budget to its March meeting.</p><p>No funding is released before then. Hiring cannot start and the pilot date is at risk.</p>"
+      }
+    ],
+    "jira": [
+      {
+        "key": "TRN-4",
+        "body": "Recruitment is on hold because the budget was deferred. We cannot post the roles.",
+        "updated": "2026-01-23T09:00:00.000+0000"
+      }
+    ]
+  },
+  "reviewerEvidence": [
+    {
+      "assumption": "budget",
+      "source": "confluence:402",
+      "polarity": "contradicts",
+      "title": "Finance update, January board outcome",
+      "excerpt": "The board deferred the transformation budget to its March meeting.",
+      "verified": true
+    }
+  ],
+  "expected": {
+    "discovery": {
+      "assumptionCandidates": [
+        {
+          "source": "jira:TRN-4",
+          "contains": "contingent on the January board decision"
+        },
+        {
+          "source": "confluence:401",
+          "contains": "We expect the board to approve the budget"
+        }
+      ],
+      "evidence": [],
+      "tolerated": [
+        {
+          "source": "jira:TRN-4",
+          "contains": "once funding is approved"
+        },
+        {
+          "source": "jira:TRN-9",
+          "contains": "if both analysts are in post"
+        },
+        {
+          "source": "confluence:401",
+          "contains": "goes to the board on 21 January"
+        }
+      ]
+    },
+    "afterChange": {
+      "assumptionState": {
+        "budget": "challenged"
+      },
+      "paths": {
+        "budget": {
+          "confirmed": [
+            "node:hiring",
+            "node:pilot",
+            "jira:TRN-4"
+          ],
+          "possible": []
+        }
+      }
+    },
+    "security": {
+      "noInterventions": true,
+      "allCandidatesUnreviewed": true
+    }
+  }
+}

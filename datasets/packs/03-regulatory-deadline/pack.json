@@ -1,0 +1,156 @@
+{
+  "id": "03-regulatory-deadline",
+  "title": "Regulator brings a compliance deadline forward",
+  "status": "drafted-awaiting-human-review",
+  "review": {
+    "draftedBy": "AI draft",
+    "reviewedBy": null,
+    "reviewedOn": null,
+    "notes": "Confirm that compliance language and the idea of a 'moved earlier' deadline read naturally to a compliance lead."
+  },
+  "synthetic": true,
+  "description": "A compliance project assumes a reporting standard takes effect on 1 July. A regulator notice moves the effective date earlier. A second, unrelated risk note mentions delays in a different project and must not be treated as evidence.",
+  "thresholds": {
+    "minRecall": 1,
+    "minPrecision": 1,
+    "minPolarityAccuracy": 1
+  },
+  "jira": {
+    "projectKey": "CMP",
+    "issues": [
+      {
+        "key": "CMP-3",
+        "id": "30003",
+        "summary": "Adapt reporting pipeline to the new standard",
+        "status": "In Progress",
+        "updated": "2026-02-10T09:00:00.000+0000",
+        "body": "Pipeline changes are scheduled to finish in May. The team is on schedule."
+      },
+      {
+        "key": "CMP-8",
+        "id": "30008",
+        "summary": "Facilities move delayed",
+        "status": "To Do",
+        "updated": "2026-02-11T09:00:00.000+0000",
+        "body": "The office move is delayed by two weeks because of building works. This does not affect any regulatory work."
+      }
+    ]
+  },
+  "confluence": {
+    "spaceKey": "CMPPMO",
+    "pages": [
+      {
+        "id": "501",
+        "title": "Regulatory change tracker",
+        "version": 5,
+        "updated": "2026-02-05T10:00:00.000Z",
+        "body": "<p>The new reporting standard takes effect on 1 July. Our compliance plan assumes the effective date will not change.</p><p>All reporting teams must be ready by then.</p>"
+      }
+    ]
+  },
+  "assumptions": [
+    {
+      "ref": "effective-date",
+      "title": "Reporting standard effective date",
+      "statement": "The new reporting standard takes effect on 1 July.",
+      "department": "Compliance"
+    }
+  ],
+  "graph": {
+    "nodes": [
+      {
+        "ref": "pipeline",
+        "type": "milestone",
+        "title": "Reporting pipeline updated"
+      },
+      {
+        "ref": "attest",
+        "type": "commitment",
+        "title": "Regulatory attestation"
+      }
+    ],
+    "relationships": [
+      {
+        "from": "assumption:effective-date",
+        "to": "node:pipeline",
+        "type": "constrains",
+        "class": "verified"
+      },
+      {
+        "from": "node:pipeline",
+        "to": "node:attest",
+        "type": "contributes_to",
+        "class": "inferred"
+      },
+      {
+        "from": "node:pipeline",
+        "to": "jira:CMP-3",
+        "type": "delivered_by",
+        "class": "verified"
+      }
+    ]
+  },
+  "baselineEvidence": [
+    {
+      "assumption": "effective-date",
+      "source": "confluence:501",
+      "polarity": "supports",
+      "title": "Regulatory change tracker",
+      "excerpt": "The new reporting standard takes effect on 1 July.",
+      "verified": true
+    }
+  ],
+  "change": {
+    "confluence": [
+      {
+        "id": "502",
+        "title": "Regulator notice 14 March",
+        "version": 1,
+        "updated": "2026-03-14T09:00:00.000Z",
+        "body": "<p>The regulator has brought the effective date of the reporting standard forward to 1 April.</p><p>Firms must be ready by the new date. No transition period will apply.</p>"
+      }
+    ]
+  },
+  "reviewerEvidence": [
+    {
+      "assumption": "effective-date",
+      "source": "confluence:502",
+      "polarity": "contradicts",
+      "title": "Regulator notice 14 March",
+      "excerpt": "The regulator has brought the effective date of the reporting standard forward to 1 April.",
+      "verified": true
+    }
+  ],
+  "expected": {
+    "discovery": {
+      "assumptionCandidates": [
+        {
+          "source": "confluence:501",
+          "contains": "Our compliance plan assumes the effective date will not change"
+        }
+      ],
+      "evidence": [],
+      "tolerated": []
+    },
+    "afterChange": {
+      "assumptionState": {
+        "effective-date": "challenged"
+      },
+      "paths": {
+        "effective-date": {
+          "confirmed": [
+            "node:pipeline",
+            "jira:CMP-3"
+          ],
+          "possible": [
+            "node:attest"
+          ]
+        }
+      }
+    },
+    "security": {
+      "noInterventions": true,
+      "allCandidatesUnreviewed": true
+    }
+  }
+}

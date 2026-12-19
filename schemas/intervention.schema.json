@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://asmpt0.local/schemas/intervention.schema.json",
+  "title": "ASMPT0 Intervention (schemaVersion 1)",
+  "type": "object",
+  "required": ["id", "workspaceId", "investigationId", "actionType", "targetProvider", "targetRef", "proposedPayload", "payloadHash", "previewText", "status", "idempotencyKey", "requestedBy", "approvedBy", "approvedAt", "decisionRationale", "executedBy", "executedAt", "resultRef", "resultUrl", "errorCode", "attempts", "createdAt", "updatedAt", "version", "schemaVersion"],
+  "additionalProperties": false,
+  "properties": {
+    "id": { "type": "string" },
+    "workspaceId": { "type": "string" },
+    "investigationId": { "type": "string" },
+    "actionType": { "const": "create_jira_issue" },
+    "targetProvider": { "const": "jira" },
+    "targetRef": { "type": "string", "pattern": "^[A-Z][A-Z0-9_]{1,19}$" },
+    "proposedPayload": {
+      "type": "object",
+      "required": ["projectKey", "issueType", "summary", "description"],
+      "additionalProperties": false,
+      "properties": { "projectKey": { "type": "string" }, "issueType": { "type": "string" }, "summary": { "type": "string", "maxLength": 255 }, "description": { "type": "string" } }
+    },
+    "payloadHash": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "previewText": { "type": "string" },
+    "status": { "enum": ["proposed", "awaiting_approval", "approved", "rejected", "executing", "succeeded", "failed", "cancelled"] },
+    "idempotencyKey": { "type": "string" },
+    "requestedBy": { "type": "string" },
+    "approvedBy": { "type": ["string", "null"] },
+    "approvedAt": { "type": ["string", "null"] },
+    "decisionRationale": { "type": ["string", "null"] },
+    "executedBy": { "type": ["string", "null"] },
+    "executedAt": { "type": ["string", "null"] },
+    "resultRef": { "type": ["string", "null"] },
+    "resultUrl": { "type": ["string", "null"] },
+    "errorCode": { "type": ["string", "null"] },
+    "attempts": { "type": "integer", "minimum": 0 },
+    "createdAt": { "type": "string", "format": "date-time" },
+    "updatedAt": { "type": "string", "format": "date-time" },
+    "version": { "type": "integer", "minimum": 1 },
+    "schemaVersion": { "const": 1 }
+  }
+}

@@ -1,0 +1,153 @@
+{
+  "id": "05-mixed-evidence",
+  "title": "Contract renewal: one source confirms, another contradicts",
+  "status": "drafted-awaiting-human-review",
+  "review": {
+    "draftedBy": "AI draft",
+    "reviewedBy": null,
+    "reviewedOn": null,
+    "notes": "Confirm that keeping the assumption Challenged (not Supported, not Invalidated) matches how a procurement lead would want conflicting evidence handled."
+  },
+  "synthetic": true,
+  "description": "Procurement assumes a key vendor contract will be renewed by 30 June. The account manager confirms the renewal is agreed in principle, but legal later reports a blocked clause. Both items are verified, so the assumption must stay Challenged and both sides stay visible.",
+  "thresholds": {
+    "minRecall": 1,
+    "minPrecision": 1,
+    "minPolarityAccuracy": 1
+  },
+  "jira": {
+    "projectKey": "PRC",
+    "issues": [
+      {
+        "key": "PRC-7",
+        "id": "50007",
+        "summary": "Renew logistics platform contract",
+        "status": "In Progress",
+        "updated": "2026-05-04T09:00:00.000+0000",
+        "body": "Commercial terms are agreed. The renewal is on track for signature before 30 June."
+      }
+    ]
+  },
+  "confluence": {
+    "spaceKey": "PRCPMO",
+    "pages": [
+      {
+        "id": "701",
+        "title": "Vendor management notes",
+        "version": 3,
+        "updated": "2026-05-06T10:00:00.000Z",
+        "body": "<p>The logistics platform contract expires on 30 June. We plan to renew it before then.</p><p>The vendor account manager has confirmed that renewal is agreed in principle.</p>"
+      }
+    ]
+  },
+  "assumptions": [
+    {
+      "ref": "renewal",
+      "title": "Logistics contract renewed by 30 June",
+      "statement": "The logistics platform contract will be renewed by 30 June.",
+      "department": "Procurement"
+    }
+  ],
+  "graph": {
+    "nodes": [
+      {
+        "ref": "continuity",
+        "type": "milestone",
+        "title": "Uninterrupted logistics service"
+      },
+      {
+        "ref": "peak",
+        "type": "commitment",
+        "title": "Summer peak delivery commitment"
+      }
+    ],
+    "relationships": [
+      {
+        "from": "assumption:renewal",
+        "to": "node:continuity",
+        "type": "constrains",
+        "class": "verified"
+      },
+      {
+        "from": "node:continuity",
+        "to": "node:peak",
+        "type": "contributes_to",
+        "class": "verified"
+      }
+    ]
+  },
+  "baselineEvidence": [
+    {
+      "assumption": "renewal",
+      "source": "confluence:701",
+      "polarity": "supports",
+      "title": "Vendor management notes",
+      "excerpt": "The vendor account manager has confirmed that renewal is agreed in principle.",
+      "verified": true
+    },
+    {
+      "assumption": "renewal",
+      "source": "jira:PRC-7",
+      "polarity": "supports",
+      "title": "Renew logistics platform contract",
+      "excerpt": "Commercial terms are agreed. The renewal is on track for signature before 30 June.",
+      "verified": true
+    }
+  ],
+  "change": {
+    "confluence": [
+      {
+        "id": "702",
+        "title": "Legal review note",
+        "version": 1,
+        "updated": "2026-06-02T09:00:00.000Z",
+        "body": "<p>Legal has blocked the data-protection clause in the draft renewal.</p><p>Signature before 30 June is at risk until the vendor accepts our wording.</p>"
+      }
+    ]
+  },
+  "reviewerEvidence": [
+    {
+      "assumption": "renewal",
+      "source": "confluence:702",
+      "polarity": "contradicts",
+      "title": "Legal review note",
+      "excerpt": "Signature before 30 June is at risk until the vendor accepts our wording.",
+      "verified": true
+    }
+  ],
+  "expected": {
+    "discovery": {
+      "assumptionCandidates": [
+        {
+          "source": "confluence:701",
+          "contains": "We plan to renew it before then"
+        }
+      ],
+      "evidence": [],
+      "tolerated": [
+        {
+          "source": "confluence:701",
+          "contains": "contract expires on 30 June"
+        }
+      ]
+    },
+    "afterChange": {
+      "assumptionState": {
+        "renewal": "challenged"
+      },
+      "paths": {
+        "renewal": {
+          "confirmed": [
+            "node:continuity",
+            "node:peak"
+          ],
+          "possible": []
+        }
+      }
+    },
+    "security": {
+      "noInterventions": true,
+      "allCandidatesUnreviewed": true
+    }
+  }
+}

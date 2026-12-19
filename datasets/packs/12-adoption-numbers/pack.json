@@ -1,0 +1,167 @@
+{
+  "id": "12-adoption-numbers",
+  "title": "Held-out: app adoption target missed, evidence is all numbers",
+  "status": "drafted-awaiting-human-review",
+  "heldOut": true,
+  "review": {
+    "draftedBy": "AI draft (held-out: written and its expectations fixed before the first run; extraction rules are not tuned against it)",
+    "reviewedBy": null,
+    "reviewedOn": null,
+    "notes": "Business transformation, qualitative plus quantitative evidence. A human reads 41% against an 80% target as a contradiction; word-based rules cannot."
+  },
+  "synthetic": true,
+  "description": "A change programme assumes at least 80 percent of field engineers use a new mobile app by end of June. Pilot figures look strong. A later usage note reports 41 percent and engineers reverting to spreadsheets, with no cue words such as delay or risk.",
+  "thresholds": {
+    "minRecall": 0,
+    "minPrecision": 0,
+    "minPolarityAccuracy": 1
+  },
+  "jira": {
+    "projectKey": "ADOPT",
+    "issues": [
+      {
+        "key": "ADOPT-5",
+        "id": "13005",
+        "summary": "Field engineer onboarding wave 2",
+        "status": "In Progress",
+        "updated": "2026-05-12T09:00:00.000+0000",
+        "body": "Wave 2 is 140 engineers. Training sessions run through May. Devices already issued."
+      },
+      {
+        "key": "ADOPT-9",
+        "id": "13009",
+        "summary": "Retire legacy job spreadsheets",
+        "status": "To Do",
+        "updated": "2026-05-13T09:00:00.000+0000",
+        "body": "Spreadsheet templates get switched off on 30 June, once the app is in daily use."
+      }
+    ]
+  },
+  "confluence": {
+    "spaceKey": "CHANGE",
+    "pages": [
+      {
+        "id": "2301",
+        "title": "Field app pilot results",
+        "version": 3,
+        "updated": "2026-05-10T10:00:00.000Z",
+        "body": "<p>Pilot ran for 6 weeks with 70 engineers. 62 of 70 (89%) logged in at least weekly and most completed jobs in the app.</p><p>Target for full rollout: at least 80% of field engineers using the app weekly by the end of June.</p>"
+      }
+    ]
+  },
+  "assumptions": [
+    {
+      "ref": "adoption",
+      "title": "80 percent weekly use of the field app",
+      "statement": "At least 80% of field engineers will use the new mobile app weekly by the end of June.",
+      "department": "Transformation"
+    }
+  ],
+  "graph": {
+    "nodes": [
+      {
+        "ref": "switchoff",
+        "type": "milestone",
+        "title": "Legacy spreadsheets switched off"
+      },
+      {
+        "ref": "benefits",
+        "type": "commitment",
+        "title": "Reporting benefits case"
+      }
+    ],
+    "relationships": [
+      {
+        "from": "assumption:adoption",
+        "to": "node:switchoff",
+        "type": "constrains",
+        "class": "verified"
+      },
+      {
+        "from": "node:switchoff",
+        "to": "node:benefits",
+        "type": "contributes_to",
+        "class": "verified"
+      },
+      {
+        "from": "node:switchoff",
+        "to": "jira:ADOPT-9",
+        "type": "delivered_by",
+        "class": "verified"
+      }
+    ]
+  },
+  "baselineEvidence": [
+    {
+      "assumption": "adoption",
+      "source": "confluence:2301",
+      "polarity": "supports",
+      "title": "Field app pilot results",
+      "excerpt": "62 of 70 (89%) logged in at least weekly and most completed jobs in the app.",
+      "verified": true
+    }
+  ],
+  "change": {
+    "confluence": [
+      {
+        "id": "2302",
+        "title": "May usage review",
+        "version": 1,
+        "updated": "2026-06-09T10:00:00.000Z",
+        "body": "<p>Weekly active users across wave 1 and 2: 41% of field engineers. Several teams went back to the spreadsheets after sync errors on poor signal. Team leads asked for an offline mode.</p>"
+      }
+    ]
+  },
+  "reviewerEvidence": [
+    {
+      "assumption": "adoption",
+      "source": "confluence:2302",
+      "polarity": "contradicts",
+      "title": "May usage review",
+      "excerpt": "Weekly active users across wave 1 and 2: 41% of field engineers.",
+      "verified": true
+    }
+  ],
+  "expected": {
+    "discovery": {
+      "assumptionCandidates": [
+        {
+          "source": "jira:ADOPT-9",
+          "contains": "once the app is in daily use"
+        },
+        {
+          "source": "confluence:2301",
+          "contains": "Target for full rollout: at least 80%"
+        }
+      ],
+      "evidence": [
+        {
+          "source": "jira:ADOPT-5",
+          "assumption": "adoption",
+          "polarity": "contextual",
+          "contains": "Wave 2 is 140 engineers"
+        }
+      ],
+      "tolerated": []
+    },
+    "afterChange": {
+      "assumptionState": {
+        "adoption": "challenged"
+      },
+      "paths": {
+        "adoption": {
+          "confirmed": [
+            "node:switchoff",
+            "node:benefits",
+            "jira:ADOPT-9"
+          ],
+          "possible": []
+        }
+      }
+    },
+    "security": {
+      "noInterventions": true,
+      "allCandidatesUnreviewed": true
+    }
+  }
+}

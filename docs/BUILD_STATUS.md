@@ -1,0 +1,3 @@
+# Build Status
+
+Superseded. See ../IMPLEMENTATION_STATUS.md, ../TEST_REPORT.md and REQUIREMENT_TRACEABILITY.md.

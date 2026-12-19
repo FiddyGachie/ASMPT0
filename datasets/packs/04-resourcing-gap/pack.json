@@ -1,0 +1,147 @@
+{
+  "id": "04-resourcing-gap",
+  "title": "Key engineers are reassigned mid-programme",
+  "status": "drafted-awaiting-human-review",
+  "review": {
+    "draftedBy": "AI draft",
+    "reviewedBy": null,
+    "reviewedOn": null,
+    "notes": "Check realism of resourcing language. The contradicting note deliberately avoids the usual cue words (delay, slip) to expose a known weakness of rule-based extraction."
+  },
+  "synthetic": true,
+  "description": "A delivery plan assumes two named engineers stay on the programme. A later team update says they were moved to an incident response squad. The wording is natural, not keyword-rich, so the rule-based classifier may miss it. That is the purpose of the pack.",
+  "thresholds": {
+    "minRecall": 0.5,
+    "minPrecision": 1,
+    "minPolarityAccuracy": 1
+  },
+  "jira": {
+    "projectKey": "DEL",
+    "issues": [
+      {
+        "key": "DEL-21",
+        "id": "40021",
+        "summary": "Build customer data service",
+        "status": "In Progress",
+        "updated": "2026-03-01T09:00:00.000+0000",
+        "body": "The service build needs two senior engineers through to the end of June. Both are currently assigned."
+      }
+    ]
+  },
+  "confluence": {
+    "spaceKey": "DELPMO",
+    "pages": [
+      {
+        "id": "601",
+        "title": "Delivery plan Q2",
+        "version": 2,
+        "updated": "2026-03-02T10:00:00.000Z",
+        "body": "<p>Staffing: the two senior engineers remain on the customer data service until the end of June.</p><p>The plan relies on this team size for the May release.</p>"
+      }
+    ]
+  },
+  "assumptions": [
+    {
+      "ref": "staffing",
+      "title": "Two senior engineers stay through June",
+      "statement": "The two senior engineers stay on the customer data service until the end of June.",
+      "department": "IT"
+    }
+  ],
+  "graph": {
+    "nodes": [
+      {
+        "ref": "release",
+        "type": "milestone",
+        "title": "May customer data release"
+      }
+    ],
+    "relationships": [
+      {
+        "from": "assumption:staffing",
+        "to": "node:release",
+        "type": "constrains",
+        "class": "verified"
+      },
+      {
+        "from": "node:release",
+        "to": "jira:DEL-21",
+        "type": "delivered_by",
+        "class": "verified"
+      }
+    ]
+  },
+  "baselineEvidence": [
+    {
+      "assumption": "staffing",
+      "source": "confluence:601",
+      "polarity": "supports",
+      "title": "Delivery plan Q2",
+      "excerpt": "Staffing: the two senior engineers remain on the customer data service until the end of June.",
+      "verified": true
+    }
+  ],
+  "change": {
+    "confluence": [
+      {
+        "id": "602",
+        "title": "Platform team weekly note",
+        "version": 1,
+        "updated": "2026-04-08T09:00:00.000Z",
+        "body": "<p>Both senior engineers have moved to the incident response squad for the rest of the quarter.</p><p>The customer data service now has one engineer.</p>"
+      }
+    ]
+  },
+  "reviewerEvidence": [
+    {
+      "assumption": "staffing",
+      "source": "confluence:602",
+      "polarity": "contradicts",
+      "title": "Platform team weekly note",
+      "excerpt": "Both senior engineers have moved to the incident response squad for the rest of the quarter.",
+      "verified": true
+    }
+  ],
+  "expected": {
+    "discovery": {
+      "assumptionCandidates": [
+        {
+          "source": "confluence:601",
+          "contains": "The plan relies on this team size"
+        }
+      ],
+      "evidence": [
+        {
+          "source": "jira:DEL-21",
+          "assumption": "staffing",
+          "polarity": "supports",
+          "contains": "Both are currently assigned"
+        }
+      ],
+      "tolerated": [
+        {
+          "source": "jira:DEL-21",
+          "contains": "The service build needs two senior engineers"
+        }
+      ]
+    },
+    "afterChange": {
+      "assumptionState": {
+        "staffing": "challenged"
+      },
+      "paths": {
+        "staffing": {
+          "confirmed": [
+            "node:release",
+            "jira:DEL-21"
+          ],
+          "possible": []
+        }
+      }
+    },
+    "security": {
+      "noInterventions": true,
+      "allCandidatesUnreviewed": true
+    }
+  }
+}

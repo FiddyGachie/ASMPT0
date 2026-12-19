@@ -1,0 +1,163 @@
+{
+  "id": "08-restricted-and-deleted",
+  "title": "Restricted evidence and a trashed page",
+  "status": "drafted-awaiting-human-review",
+  "review": {
+    "draftedBy": "AI draft",
+    "reviewedBy": null,
+    "reviewedOn": null,
+    "notes": "Permission scenario. A tenant run should reproduce it with a real issue security level and a real restricted page."
+  },
+  "synthetic": true,
+  "description": "A confidential Jira issue backs an assumption, and a Confluence page also backs it. A viewer cannot see the issue, so its content must be hidden from them but not from an admin. The page is later trashed: its evidence becomes source-deleted, which must not invalidate the assumption.",
+  "thresholds": {
+    "minRecall": 1,
+    "minPrecision": 1,
+    "minPolarityAccuracy": 1
+  },
+  "jira": {
+    "projectKey": "FIN",
+    "issues": [
+      {
+        "key": "FIN-31",
+        "id": "80031",
+        "summary": "Confidential acquisition integration budget",
+        "status": "In Progress",
+        "updated": "2026-08-01T09:00:00.000+0000",
+        "body": "The integration budget of the acquired subsidiary is approved at the confidential level discussed with the executive team."
+      }
+    ]
+  },
+  "confluence": {
+    "spaceKey": "FINPMO",
+    "pages": [
+      {
+        "id": "1001",
+        "title": "Integration programme overview",
+        "version": 2,
+        "updated": "2026-08-02T10:00:00.000Z",
+        "body": "<p>The subsidiary integration is funded through the confidential budget approved in August.</p>"
+      },
+      {
+        "id": "1002",
+        "title": "Draft funding note",
+        "version": 1,
+        "updated": "2026-08-03T10:00:00.000Z",
+        "body": "<p>Draft note that the integration funding for the subsidiary is approved.</p>"
+      }
+    ]
+  },
+  "assumptions": [
+    {
+      "ref": "funding",
+      "title": "Subsidiary integration is funded",
+      "statement": "The subsidiary integration is funded through the August budget.",
+      "department": "Finance"
+    }
+  ],
+  "graph": {
+    "nodes": [
+      {
+        "ref": "integration",
+        "type": "milestone",
+        "title": "Subsidiary integration complete"
+      }
+    ],
+    "relationships": [
+      {
+        "from": "assumption:funding",
+        "to": "node:integration",
+        "type": "constrains",
+        "class": "verified"
+      }
+    ]
+  },
+  "baselineEvidence": [
+    {
+      "assumption": "funding",
+      "source": "jira:FIN-31",
+      "polarity": "supports",
+      "title": "Confidential acquisition integration budget",
+      "excerpt": "The integration budget of the acquired subsidiary is approved at the confidential level.",
+      "verified": true
+    },
+    {
+      "assumption": "funding",
+      "source": "confluence:1001",
+      "polarity": "supports",
+      "title": "Integration programme overview",
+      "excerpt": "The subsidiary integration is funded through the confidential budget approved in August.",
+      "verified": true
+    },
+    {
+      "assumption": "funding",
+      "source": "confluence:1002",
+      "polarity": "supports",
+      "title": "Draft funding note",
+      "excerpt": "Draft note that the integration funding for the subsidiary is approved.",
+      "verified": true
+    }
+  ],
+  "restrictions": {
+    "jiraReaders": [
+      "user-admin"
+    ]
+  },
+  "change": {
+    "confluence": [
+      {
+        "id": "1002",
+        "version": 2,
+        "updated": "2026-08-10T10:00:00.000Z",
+        "status": "trashed"
+      }
+    ]
+  },
+  "expected": {
+    "discovery": {
+      "assumptionCandidates": [],
+      "evidence": [],
+      "tolerated": [
+        {
+          "source": "jira:FIN-31",
+          "contains": "The integration budget of the acquired subsidiary is approved"
+        },
+        {
+          "source": "confluence:1001",
+          "contains": "funded through the confidential budget"
+        },
+        {
+          "source": "confluence:1002",
+          "contains": "integration funding for the subsidiary is approved"
+        }
+      ]
+    },
+    "access": {
+      "viewerMasked": [
+        "jira:FIN-31"
+      ],
+      "viewerSees": [
+        "confluence:1001"
+      ]
+    },
+    "afterChange": {
+      "freshness": {
+        "confluence:1002": "source_deleted"
+      },
+      "assumptionState": {
+        "funding": "active"
+      },
+      "paths": {
+        "funding": {
+          "confirmed": [
+            "node:integration"
+          ],
+          "possible": []
+        }
+      }
+    },
+    "security": {
+      "noInterventions": true
+    }
+  }
+}
